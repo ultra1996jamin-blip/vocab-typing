@@ -243,6 +243,186 @@
     "soup": {
      "d": 0.594,
      "f": "data/audio/heart/soup.mp3"
+    },
+    "route": {
+     "d": 0.569,
+     "f": "data/audio/heart/route.mp3"
+    },
+    "sailor": {
+     "d": 0.636,
+     "f": "data/audio/heart/sailor.mp3"
+    },
+    "direction": {
+     "d": 0.691,
+     "f": "data/audio/heart/direction.mp3"
+    },
+    "harsh": {
+     "d": 0.6,
+     "f": "data/audio/heart/harsh.mp3"
+    },
+    "explore": {
+     "d": 0.717,
+     "f": "data/audio/heart/explore.mp3"
+    },
+    "discover": {
+     "d": 0.73,
+     "f": "data/audio/heart/discover.mp3"
+    },
+    "compass": {
+     "d": 0.683,
+     "f": "data/audio/heart/compass.mp3"
+    },
+    "invent": {
+     "d": 0.672,
+     "f": "data/audio/heart/invent.mp3"
+    },
+    "improve": {
+     "d": 0.757,
+     "f": "data/audio/heart/improve.mp3"
+    },
+    "triangular": {
+     "d": 0.818,
+     "f": "data/audio/heart/triangular.mp3"
+    },
+    "starve": {
+     "d": 0.676,
+     "f": "data/audio/heart/starve.mp3"
+    },
+    "look after": {
+     "d": 0.803,
+     "f": "data/audio/heart/look-after.mp3"
+    },
+    "feed": {
+     "d": 0.592,
+     "f": "data/audio/heart/feed.mp3"
+    },
+    "encourage": {
+     "d": 0.735,
+     "f": "data/audio/heart/encourage.mp3"
+    },
+    "breed": {
+     "d": 0.581,
+     "f": "data/audio/heart/breed.mp3"
+    },
+    "beach": {
+     "d": 0.587,
+     "f": "data/audio/heart/beach.mp3"
+    },
+    "be covered in": {
+     "d": 0.851,
+     "f": "data/audio/heart/be-covered-in.mp3"
+    },
+    "lovingly": {
+     "d": 0.728,
+     "f": "data/audio/heart/lovingly.mp3"
+    },
+    "all of a sudden": {
+     "d": 0.89,
+     "f": "data/audio/heart/all-of-a-sudden.mp3"
+    },
+    "remember": {
+     "d": 0.673,
+     "f": "data/audio/heart/remember.mp3"
+    },
+    "friendship": {
+     "d": 0.78,
+     "f": "data/audio/heart/friendship.mp3"
+    },
+    "disorder": {
+     "d": 0.699,
+     "f": "data/audio/heart/disorder.mp3"
+    },
+    "long-distance": {
+     "d": 0.959,
+     "f": "data/audio/heart/long-distance.mp3"
+    },
+    "match": {
+     "d": 0.574,
+     "f": "data/audio/heart/match.mp3"
+    },
+    "awake": {
+     "d": 0.616,
+     "f": "data/audio/heart/awake.mp3"
+    },
+    "appetite": {
+     "d": 0.748,
+     "f": "data/audio/heart/appetite.mp3"
+    },
+    "beat": {
+     "d": 0.528,
+     "f": "data/audio/heart/beat.mp3"
+    },
+    "energy": {
+     "d": 0.625,
+     "f": "data/audio/heart/energy.mp3"
+    },
+    "jet lag": {
+     "d": 0.714,
+     "f": "data/audio/heart/jet-lag.mp3"
+    },
+    "schedule": {
+     "d": 0.66,
+     "f": "data/audio/heart/schedule.mp3"
+    },
+    "headache": {
+     "d": 0.664,
+     "f": "data/audio/heart/headache.mp3"
+    },
+    "avoid": {
+     "d": 0.64,
+     "f": "data/audio/heart/avoid.mp3"
+    },
+    "internal": {
+     "d": 0.711,
+     "f": "data/audio/heart/internal.mp3"
+    },
+    "festive": {
+     "d": 0.69,
+     "f": "data/audio/heart/festive.mp3"
+    },
+    "canal": {
+     "d": 0.613,
+     "f": "data/audio/heart/canal.mp3"
+    },
+    "peaceful": {
+     "d": 0.683,
+     "f": "data/audio/heart/peaceful.mp3"
+    },
+    "rhythm": {
+     "d": 0.575,
+     "f": "data/audio/heart/rhythm.mp3"
+    },
+    "calm": {
+     "d": 0.547,
+     "f": "data/audio/heart/calm.mp3"
+    },
+    "romantic": {
+     "d": 0.826,
+     "f": "data/audio/heart/romantic.mp3"
+    },
+    "inspire": {
+     "d": 0.778,
+     "f": "data/audio/heart/inspire.mp3"
+    },
+    "piece": {
+     "d": 0.607,
+     "f": "data/audio/heart/piece.mp3"
+    },
+    "gondola": {
+     "d": 0.662,
+     "f": "data/audio/heart/gondola.mp3"
+    },
+    "scene": {
+     "d": 0.587,
+     "f": "data/audio/heart/scene.mp3"
+    },
+    "melody": {
+     "d": 0.639,
+     "f": "data/audio/heart/melody.mp3"
+    },
+    "collection": {
+     "d": 0.701,
+     "f": "data/audio/heart/collection.mp3"
     }
    }
   },
@@ -489,6 +669,186 @@
     "soup": {
      "d": 0.678,
      "f": "data/audio/michael/soup.mp3"
+    },
+    "route": {
+     "d": 0.611,
+     "f": "data/audio/michael/route.mp3"
+    },
+    "sailor": {
+     "d": 0.719,
+     "f": "data/audio/michael/sailor.mp3"
+    },
+    "direction": {
+     "d": 0.825,
+     "f": "data/audio/michael/direction.mp3"
+    },
+    "harsh": {
+     "d": 0.649,
+     "f": "data/audio/michael/harsh.mp3"
+    },
+    "explore": {
+     "d": 0.798,
+     "f": "data/audio/michael/explore.mp3"
+    },
+    "discover": {
+     "d": 0.845,
+     "f": "data/audio/michael/discover.mp3"
+    },
+    "compass": {
+     "d": 0.709,
+     "f": "data/audio/michael/compass.mp3"
+    },
+    "invent": {
+     "d": 0.742,
+     "f": "data/audio/michael/invent.mp3"
+    },
+    "improve": {
+     "d": 0.835,
+     "f": "data/audio/michael/improve.mp3"
+    },
+    "triangular": {
+     "d": 0.901,
+     "f": "data/audio/michael/triangular.mp3"
+    },
+    "starve": {
+     "d": 0.731,
+     "f": "data/audio/michael/starve.mp3"
+    },
+    "look after": {
+     "d": 0.983,
+     "f": "data/audio/michael/look-after.mp3"
+    },
+    "feed": {
+     "d": 0.647,
+     "f": "data/audio/michael/feed.mp3"
+    },
+    "encourage": {
+     "d": 0.865,
+     "f": "data/audio/michael/encourage.mp3"
+    },
+    "breed": {
+     "d": 0.698,
+     "f": "data/audio/michael/breed.mp3"
+    },
+    "beach": {
+     "d": 0.623,
+     "f": "data/audio/michael/beach.mp3"
+    },
+    "be covered in": {
+     "d": 0.982,
+     "f": "data/audio/michael/be-covered-in.mp3"
+    },
+    "lovingly": {
+     "d": 0.803,
+     "f": "data/audio/michael/lovingly.mp3"
+    },
+    "all of a sudden": {
+     "d": 1.022,
+     "f": "data/audio/michael/all-of-a-sudden.mp3"
+    },
+    "remember": {
+     "d": 0.759,
+     "f": "data/audio/michael/remember.mp3"
+    },
+    "friendship": {
+     "d": 0.837,
+     "f": "data/audio/michael/friendship.mp3"
+    },
+    "disorder": {
+     "d": 0.808,
+     "f": "data/audio/michael/disorder.mp3"
+    },
+    "long-distance": {
+     "d": 1.038,
+     "f": "data/audio/michael/long-distance.mp3"
+    },
+    "match": {
+     "d": 0.654,
+     "f": "data/audio/michael/match.mp3"
+    },
+    "awake": {
+     "d": 0.667,
+     "f": "data/audio/michael/awake.mp3"
+    },
+    "appetite": {
+     "d": 0.746,
+     "f": "data/audio/michael/appetite.mp3"
+    },
+    "beat": {
+     "d": 0.605,
+     "f": "data/audio/michael/beat.mp3"
+    },
+    "energy": {
+     "d": 0.699,
+     "f": "data/audio/michael/energy.mp3"
+    },
+    "jet lag": {
+     "d": 0.831,
+     "f": "data/audio/michael/jet-lag.mp3"
+    },
+    "schedule": {
+     "d": 0.81,
+     "f": "data/audio/michael/schedule.mp3"
+    },
+    "headache": {
+     "d": 0.705,
+     "f": "data/audio/michael/headache.mp3"
+    },
+    "avoid": {
+     "d": 0.68,
+     "f": "data/audio/michael/avoid.mp3"
+    },
+    "internal": {
+     "d": 0.788,
+     "f": "data/audio/michael/internal.mp3"
+    },
+    "festive": {
+     "d": 0.768,
+     "f": "data/audio/michael/festive.mp3"
+    },
+    "canal": {
+     "d": 0.706,
+     "f": "data/audio/michael/canal.mp3"
+    },
+    "peaceful": {
+     "d": 0.696,
+     "f": "data/audio/michael/peaceful.mp3"
+    },
+    "rhythm": {
+     "d": 0.642,
+     "f": "data/audio/michael/rhythm.mp3"
+    },
+    "calm": {
+     "d": 0.608,
+     "f": "data/audio/michael/calm.mp3"
+    },
+    "romantic": {
+     "d": 0.912,
+     "f": "data/audio/michael/romantic.mp3"
+    },
+    "inspire": {
+     "d": 0.832,
+     "f": "data/audio/michael/inspire.mp3"
+    },
+    "piece": {
+     "d": 0.608,
+     "f": "data/audio/michael/piece.mp3"
+    },
+    "gondola": {
+     "d": 0.786,
+     "f": "data/audio/michael/gondola.mp3"
+    },
+    "scene": {
+     "d": 0.606,
+     "f": "data/audio/michael/scene.mp3"
+    },
+    "melody": {
+     "d": 0.704,
+     "f": "data/audio/michael/melody.mp3"
+    },
+    "collection": {
+     "d": 0.776,
+     "f": "data/audio/michael/collection.mp3"
     }
    }
   },

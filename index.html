@@ -300,7 +300,7 @@ const VOICES = window.APP_VOICES;
 // units come from data/words.json, so a new unit shows up as soon as the file changes
 const UNITS = [...new Set(BUILTIN.map(w => w.unit))].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
 const UNIT_LABEL = u => /^\d+$/.test(String(u)) ? `Unit ${u}` : String(u);
-const UNIT_OPTS = [['all', UNITS.length > 1 ? `전체 (${UNIT_LABEL(UNITS[0])}~${String(UNITS[UNITS.length - 1])})` : '전체', UNITS]]
+const UNIT_OPTS = [['all', UNITS.length > 1 ? `전체 (${UNITS.length}개 단원)` : '전체', UNITS]]
   .concat(UNITS.map(u => [String(u), UNIT_LABEL(u), [u]]))
   .concat([['my', '내 단어', ['my']], ['allmy', '전체 + 내 단어', UNITS.concat(['my'])]]);
 const LEVELS = [100,200,300,400,500,600,800,1000];
