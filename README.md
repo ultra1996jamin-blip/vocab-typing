@@ -78,3 +78,7 @@ pip install playwright && playwright install chromium
 python tools/test_app.py
 ```
 300타로 Unit 1을 쳤을 때 발음이 입력보다 늦게 끝난 횟수(`late`)가 0이어야 해요.
+
+## 시험 모드
+
+연습 종류에서 `낱말 시험` / `문장 시험`을 고르면 한글 뜻만 보이고 영어를 직접 써서 Enter로 제출해요. 발음·키보드 힌트 없이 순서가 섞이며, 끝나면 점수와 틀린 문제(뜻 → 정답, 내 답)를 보여줘요. 대소문자와 문장 끝 부호는 무시하고 채점해요.

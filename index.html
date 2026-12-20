@@ -69,6 +69,9 @@ svg{display:block}
 .sent .entry{width:min(860px,92%);font-size:22px}
 .sent .upcoming{font-size:clamp(16px,1.8vw,22px)}
 .sent .meaning{font-size:20px}
+.exam .word-card .label{font-size:clamp(24px,3vw,36px);line-height:1.35;font-weight:700;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid rgba(255,255,255,.35)}
+.exam .toggles,.exam .upcoming,.exam .meaning,.exam #replay,.exam .levels,.exam .lv-title,.exam .arrow,.exam .track,.exam .stats .srow:nth-child(n+2){display:none}
+.wrong .q{display:block;text-align:left;margin:3px 0}.wrong .q i{font-style:normal;color:var(--muted)}
 .meaning{margin-top:14px;font-size:19px;min-height:28px;text-align:center}
 .meaning .pron{color:var(--muted);font-size:15px;margin-left:8px}
 .entry{margin-top:10px;width:260px;max-width:90%;border:0;border-bottom:2px solid var(--accent);background:transparent;text-align:center;font:inherit;font-size:30px;padding:4px 6px;color:var(--ink);outline:none}
@@ -176,7 +179,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
   <aside class="side">
     <div class="side-sel">
       <label for="modeSel">연습 종류</label>
-      <select id="modeSel"><option value="words">낱말</option><option value="sentences">문장</option></select>
+      <select id="modeSel"><option value="words">낱말</option><option value="sentences">문장</option><option value="exam-words">낱말 시험</option><option value="exam-sentences">문장 시험</option></select>
     </div>
     <div class="side-sel">
       <label for="unitSel">단원 선택</label>
@@ -232,7 +235,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
 
 <div class="ov" id="startOv">
   <div class="ov-card">
-    <h2>낱말 연습</h2>
+    <h2 id="startTitle">낱말 연습</h2>
     <p id="startInfo"></p>
     <div class="btns"><button class="btn" id="startBtn">시작하기</button><button class="btn ghost" id="testBtn">🔊 소리 테스트</button></div>
     <p><kbd>Enter</kbd> 시작 · <kbd>Tab</kbd> 다시 듣기 · <kbd>Esc</kbd> 멈추기</p>
@@ -247,7 +250,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
 </div>
 <div class="ov" id="doneOv" hidden>
   <div class="ov-card">
-    <h2>끝! 수고했어요</h2>
+    <h2 id="doneTitle">끝! 수고했어요</h2>
     <div class="result" id="result"></div>
     <p id="wrongTitle"></p>
     <div class="wrong" id="wrongList"></div>
@@ -398,7 +401,8 @@ function parseCustom(text){
   }
   return out;
 }
-const isSent = () => S.mode === 'sentences';
+const isSent = () => /sent/.test(S.mode);
+const isExam = () => /^exam/.test(S.mode);
 const optsNow = () => isSent() ? UNIT_OPTS_S : UNIT_OPTS;
 const selNow = () => isSent() ? S.unitSelS : S.unitSel;
 function unitsOf(sel){ const o = optsNow().find(o => o[0] === sel) || optsNow()[0]; return o ? o[2] : []; }
@@ -408,7 +412,8 @@ function buildList(){
     if(isSent()) list = list.concat(SENTS.filter(w => w.unit === u));
     else list = list.concat(u === 'my' ? parseCustom(S.customWords) : BUILTIN.filter(w => w.unit === u));
   }
-  if(S.order === 'shuffle') shuffle(list);
+  if(isExam()){ list = list.filter(w => w.ko); shuffle(list); }
+  else if(S.order === 'shuffle') shuffle(list);
   return list;
 }
 function shuffle(a){ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -563,7 +568,7 @@ let list = [], idx = 0, cur = null, prev = '';
 let running = false, paused = false, composing = false;
 let firstKeyAt = 0, wordErr = false, pausedAt = 0;
 let st = freshStats();
-function freshStats(){ return {keys:0, ok:0, bad:0, strokes:0, time:0, words:0, late:0, last:0, best:0, wrong:new Map(), startAt:0}; }
+function freshStats(){ return {keys:0, ok:0, bad:0, strokes:0, time:0, words:0, late:0, last:0, best:0, wrong:new Map(), startAt:0, right:0}; }
 
 function resetToStart(){
   stopSpeech();
@@ -575,13 +580,17 @@ function resetToStart(){
   const unitName = ((optsNow().find(o => o[0] === selNow()) || optsNow()[0] || [0, ''])[1]);
   const noun = isSent() ? '문장' : '단어';
   const v = currentVoice();
-  el.startInfo.innerHTML = list.length
+  $('startTitle').textContent = $('modeTitle').textContent;
+  $('testBtn').hidden = isExam();
+  el.startInfo.innerHTML = list.length && isExam()
+    ? `${esc(unitName)} · ${noun} ${list.length}문제 (순서 섞임)<br>한글 뜻만 보여요. 영어로 쓰고 <b>Enter</b>로 제출하세요.<br>발음·힌트 없음 · 점수는 마지막에 알려줘요`
+    : list.length
     ? `${esc(unitName)} · ${noun} ${list.length}개 · 도전단계 <b>${S.tpm}타</b>${S.order === 'shuffle' ? ' · 섞기' : ''}<br>` +
       `목소리: ${esc(v ? v.label : '브라우저 음성')} · 새 ${noun}마다 ${S.repeat ? S.repeat + '번 읽어줘요' : '발음 꺼짐'}`
     : (isSent() ? '아직 문장이 없어요. 교재 문장 사진을 보내 문장을 추가해 주세요.'
       : (S.unitSel.includes('my') && !parseCustom(S.customWords).length ? '설정 → 내 단어에 단어를 넣어 주세요.' : '단원을 골라 주세요.'));
   el.startBtn.disabled = !list.length;
-  preloadAhead();
+  if(!isExam()) preloadAhead();
 }
 function start(customList){
   if(customList) list = customList;
@@ -596,9 +605,10 @@ function showWord(){
   if(idx >= list.length){ finish(); return; }
   cur = list[idx];
   el.entry.value = ''; prev = ''; wordErr = false; firstKeyAt = 0;
-  el.entry.maxLength = cur.en.length + 6;
-  showHint('');
+  el.entry.maxLength = isExam() ? 100 : cur.en.length + 6;
+  showHint(isExam() ? '영어로 쓰고 Enter를 누르세요. 모르면 빈 칸으로 Enter.' : '');
   renderAll();
+  if(isExam()) return;
   preloadAhead();
   speak(cur.en);
 }
@@ -620,9 +630,34 @@ function complete(){
   idx++;
   showWord();
 }
+const normAns = s => s.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').toLowerCase();
+function examSubmit(){
+  const ans = el.entry.value;
+  const good = ans.trim() && list.some(w => w.ko === cur.ko && normAns(w.en) === normAns(ans));
+  st.words++;
+  if(good) st.right++; else st.wrong.set(keyOf(cur.en), Object.assign({}, cur, {mine: ans.trim()}));
+  idx++;
+  showWord();
+}
+function finishExam(){
+  const tot = st.startAt ? Math.round((performance.now() - st.startAt) / 1000) : 0;
+  const n = st.words, score = n ? Math.round(st.right / n * 100) : 0;
+  $('doneTitle').textContent = '시험 끝!';
+  el.result.innerHTML = `<div>점수<b>${score}점</b></div><div>정답<b>${st.right} / ${n}</b></div><div>걸린 시간<b>${fmtTime(tot)}</b></div>`;
+  const wrong = [...st.wrong.values()];
+  el.wrongTitle.textContent = wrong.length ? `틀린 ${isSent() ? '문장' : '단어'} ${wrong.length}개 (뜻 → 정답, 내 답)` : '모두 맞았어요! 만점!';
+  el.wrongList.innerHTML = wrong.map(w => `<span class="q">${esc(w.ko)} → <b>${esc(w.en)}</b> <i>(내 답: ${w.mine ? esc(w.mine) : '비움'})</i></span>`).join('');
+  $('wrongBtn').textContent = '틀린 문제만 다시 풀기';
+  $('wrongBtn').hidden = !wrong.length;
+  el.doneOv.hidden = false;
+  renderStats(); renderInfo(); renderKeyHint();
+}
 function finish(){
   stopSpeech();
   running = false;
+  $('doneTitle').textContent = '끝! 수고했어요';
+  $('wrongBtn').textContent = '틀린 단어만 다시';
+  if(isExam()){ finishExam(); return; }
   const avg = st.time ? Math.round(st.strokes / st.time * 60) : 0;
   const acc = st.keys ? Math.round(st.ok / st.keys * 1000) / 10 : 0;
   const tot = st.startAt ? Math.round((performance.now() - st.startAt) / 1000) : 0;
@@ -660,6 +695,7 @@ el.entry.addEventListener('input', e => {
   if(composing || e.isComposing) return;
   let v = el.entry.value;
   if(HANGUL.test(v)){ el.entry.value = prev; showHint(HANGUL_MSG); return; }
+  if(isExam()){ prev = v; if(el.hint.textContent === HANGUL_MSG) showHint(''); renderWord(); return; }
   const t = cur.en;
   if(v.length > prev.length && v.startsWith(prev)){
     if(!firstKeyAt) firstKeyAt = performance.now();
@@ -679,9 +715,10 @@ el.entry.addEventListener('input', e => {
   if(S.advance === 'auto' && sameText(prev, t)) complete();
 });
 el.entry.addEventListener('keydown', e => {
-  if(e.key === 'Tab'){ e.preventDefault(); if(cur) speak(cur.en, {auto:false}); return; }
+  if(e.key === 'Tab'){ e.preventDefault(); if(cur && !isExam()) speak(cur.en, {auto:false}); return; }
   if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); pause(); return; }
   if(!running || paused || !cur || e.isComposing) return;
+  if(isExam()){ if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); examSubmit(); } return; }
   if(S.advance === 'enter'){
     const v = el.entry.value;
     if(e.key === 'Enter' || (e.key === ' ' && v.length >= cur.en.length)){
@@ -712,7 +749,7 @@ $('resumeBtn').onclick = resume;
 $('quitBtn').onclick = resetToStart;
 $('againBtn').onclick = () => { resetToStart(); start(); };
 $('wrongBtn').onclick = () => { const w = [...st.wrong.values()]; resetToStart(); start(S.order === 'shuffle' ? shuffle(w) : w); };
-$('replay').onclick = () => { if(cur) speak(cur.en, {auto:false}); if(running) el.entry.focus(); };
+$('replay').onclick = () => { if(cur && !isExam()) speak(cur.en, {auto:false}); if(running) el.entry.focus(); };
 $('pauseBtn').onclick = () => { if(running && !paused) pause(); else if(paused) resume(); };
 $('helpBtn').onclick = () => { pause(); el.helpOv.hidden = false; };
 $('helpClose').onclick = () => { el.helpOv.hidden = true; };
@@ -781,7 +818,7 @@ function flashKey(code){
 }
 function renderKeyHint(){
   keyEls.forEach(k => k.classList.remove('next', 'shift-next'));
-  if(!running || paused || !cur) return;
+  if(!running || paused || !cur || isExam()) return;
   const t = cur.en, v = el.entry.value;
   let wrong = v.length > t.length;
   for(let i = 0; i < v.length && !wrong; i++) if(v[i].toLowerCase() !== t[i].toLowerCase()) wrong = true;
@@ -799,9 +836,10 @@ function renderAll(){ renderToggles(); renderLevels(); renderWord(); renderMeta(
 function renderToggles(){
   el.modeSel.value = S.mode;
   el.unitSel.value = selNow();
-  $('modeTitle').textContent = isSent() ? '문장 연습' : '낱말 연습';
-  $('wordLabel').textContent = isSent() ? '입력할 문장' : '입력할 단어';
+  $('modeTitle').textContent = (isExam() ? (isSent() ? '문장 시험' : '낱말 시험') : (isSent() ? '문장 연습' : '낱말 연습'));
+  $('wordLabel').textContent = isExam() ? (cur ? cur.ko + (cur.pos && !isSent() ? '  (' + cur.pos + ')' : '') : '뜻을 보고 영어로 쓰세요') : (isSent() ? '입력할 문장' : '입력할 단어');
   document.body.classList.toggle('sent', isSent());
+  document.body.classList.toggle('exam', isExam());
   $('tMeaning').classList.toggle('on', S.showMeaning);
   $('tSound').classList.toggle('on', S.repeat > 0);
   $('tKeyboard').classList.toggle('on', S.showKeyboard);
@@ -812,6 +850,7 @@ function renderLevels(){
 }
 function renderWord(){
   if(!cur){ el.word.innerHTML = ''; el.entry.classList.remove('err'); return; }
+  if(isExam()){ el.word.innerHTML = esc(el.entry.value) + (running ? '<span class="caret"></span>' : ''); el.entry.classList.remove('err'); return; }
   const t = cur.en, v = el.entry.value;
   let h = '', anyBad = false;
   const n = Math.max(t.length, v.length);
@@ -871,6 +910,7 @@ function renderTrack(tpm){
 function renderInfo(){
   if(!S.showInfo){ el.info.innerHTML = ''; return; }
   const bits = [];
+  if(isExam()){ el.info.innerHTML = '시험 모드<br>발음 · 힌트 없이 한글 뜻만 보여요.<br>Enter로 제출해요.'; return; }
   if(lastPlan && running){
     const p = lastPlan;
     const src = p.tts ? (p.measured ? '브라우저 음성' : '브라우저 음성(길이 추정)') : '원어민 음성';

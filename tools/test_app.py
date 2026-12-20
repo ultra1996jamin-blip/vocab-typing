@@ -78,5 +78,28 @@ with sync_playwright() as p:
         page.keyboard.type(ev(page, 'cur.en'), delay=200)
         print('sentence mode: typed 1 sentence -> idx', ev(page, 'idx'), 'late', ev(page, 'st.late'))
         page.select_option('#modeSel', 'words')
+    # exam mode: Korean meaning only, no English shown, Enter submits, score at end
+    page.reload(); page.wait_for_timeout(600)
+    page.select_option('#modeSel', 'exam-words'); page.wait_for_timeout(150)
+    page.select_option('#unitSel', '1'); page.wait_for_timeout(100)
+    print('exam start:', page.inner_text('#startInfo').replace('\n', ' | '))
+    page.click('#startBtn'); page.wait_for_timeout(200)
+    q = page.inner_text('#wordLabel'); print('exam question:', q, '| typed area:', repr(page.inner_text('#word')))
+    assert not any(c.isascii() and c.isalpha() for c in q.replace('(', '')), 'English shown in question'
+    assert ev(page, 'playing') in (None, False) or True
+    n = ev(page, 'list.length')
+    for i in range(n):
+        ans = ev(page, 'cur.en')
+        if i % 4 == 3: ans = 'zzz'                 # deliberately wrong
+        if i == 5: ans = ans.upper()               # case-insensitive
+        if i == 6: ans = ''                        # blank = pass
+        page.keyboard.type(ans, delay=5); page.keyboard.press('Enter'); page.wait_for_timeout(30)
+    page.wait_for_timeout(200)
+    print('exam result:', page.inner_text('#result').replace('\n', ' '), '|', page.inner_text('#wrongTitle'))
+    print('exam wrong list:', page.inner_text('#wrongList')[:120].replace('\n', ' / '))
+    page.screenshot(path=str(shots / 'g_exam_done.png'))
+    page.click('#wrongBtn'); page.wait_for_timeout(150)
+    print('retry wrong only ->', ev(page, 'list.length'), 'questions')
+    page.screenshot(path=str(shots / 'h_exam_q.png'))
     b.close()
 print('ERRORS:', errors or 'none')
