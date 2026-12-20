@@ -91,9 +91,10 @@ with sync_playwright() as p:
     en0 = ev(page, 'cur.en')
     for k in range(3): page.keyboard.press('Tab')
     h3 = page.inner_text('#examHint'); print('hint x3:', repr(h3), 'answer length', len(en0))
-    assert h3.replace(' ', '')[:3] == en0[:3] and h3.replace(' ', '')[3:] == '_' * (len(en0) - 3), 'hint mismatch'
+    e0 = en0.replace(' ', '')
+    assert h3.replace(' ', '')[:3] == e0[:3] and h3.replace(' ', '')[3:] == '_' * (len(e0) - 3), 'hint mismatch'
     page.click('#hintBtn'); h4 = page.inner_text('#examHint'); print('hint x4 (button):', repr(h4))
-    assert h4.replace(' ', '')[:4] == en0[:4]
+    assert h4.replace(' ', '')[:4] == e0[:4]
     page.keyboard.type(en0, delay=5); page.keyboard.press('Enter'); page.wait_for_timeout(30)   # right but hinted -> 0.5
     print('hint cleared on next question:', repr(page.inner_text('#examHint')))
     before = ev(page, 'idx'); page.keyboard.type(ev(page, 'cur.en') + '  ', delay=5); page.wait_for_timeout(30)
