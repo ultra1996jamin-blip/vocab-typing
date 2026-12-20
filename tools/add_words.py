@@ -27,7 +27,9 @@ FIELDS = ["unit", "no", "en", "pos", "pr", "ko", "ex"]
 
 
 def unit_key(u):
-    return (0, int(u)) if str(u).isdigit() else (1, str(u))
+    if str(u).isdigit():
+        return (0, int(u), "")
+    return (1, 0, [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.split(r"(\d+)", str(u))])
 
 
 def parse_unit(s):

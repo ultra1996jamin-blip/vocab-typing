@@ -8,7 +8,7 @@ usage:
 Sheets: '전체' (when more than one unit) + one sheet per unit.
 Columns: 번호 · 단어 · 품사 · 발음 · 뜻 · 예시. A4 portrait, fits one page wide, header repeats.
 """
-import argparse, json
+import argparse, json, re
 from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -21,7 +21,9 @@ BORDER = Border(left=thin, right=thin, top=thin, bottom=thin)
 
 
 def ukey(u):
-    return (0, int(u)) if str(u).isdigit() else (1, str(u))
+    if str(u).isdigit():
+        return (0, int(u), "")
+    return (1, 0, [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.split(r"(\d+)", str(u))])
 
 
 def label(u):

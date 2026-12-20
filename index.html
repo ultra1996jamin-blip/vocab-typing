@@ -259,7 +259,8 @@ textarea{width:100%;min-height:110px;resize:vertical}
     <div class="result" id="result"></div>
     <p id="wrongTitle"></p>
     <div class="wrong" id="wrongList"></div>
-    <div class="btns"><button class="btn" id="againBtn">다시 하기 (Enter)</button><button class="btn ghost" id="wrongBtn">틀린 단어만 다시</button></div>
+    <p id="nextMsg" style="font-weight:700"></p>
+    <div class="btns"><button class="btn" id="againBtn">다시 하기 (Enter)</button><button class="btn ghost" id="sameBtn" hidden>이 단원 다시</button><button class="btn ghost" id="wrongBtn">틀린 단어만 다시</button></div>
   </div>
 </div>
 <div class="ov" id="helpOv" hidden>
@@ -334,7 +335,7 @@ const DEFAULTS = {
   tpm:300, autoRate:true, margin:90, latency:80, baseRate:1, maxRate:2,
   lookahead:5, advance:'auto', typo:'allow', order:'seq',
   showMeaning:true, showPron:true, showNext:true, showInfo:true, showKeyboard:true,
-  unitSel:'all', customWords:'', mode:'words', unitSelS:'all'
+  unitSel:'all', customWords:'', mode:'words', unitSelS:'all', unitSelX:'all', unitSelSX:'all'
 };
 const STORE = 'vocab-typing-settings-v2';
 let S = loadSettings();
@@ -342,7 +343,7 @@ function loadSettings(){
   let s = Object.assign({}, DEFAULTS);
   try{ const raw = localStorage.getItem(STORE); if(raw) s = Object.assign(s, JSON.parse(raw)); }catch(e){}
   if(s.voice !== 'browser' && !VOICES.some(v => v.id === s.voice)) s.voice = DEFAULTS.voice;
-  if(s.mode !== 'sentences') s.mode = 'words';
+  if(!['words','sentences','exam-words','exam-sentences'].includes(s.mode)) s.mode = 'words';
   return s;
 }
 function saveSettings(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
@@ -409,7 +410,9 @@ function parseCustom(text){
 const isSent = () => /sent/.test(S.mode);
 const isExam = () => /^exam/.test(S.mode);
 const optsNow = () => isSent() ? UNIT_OPTS_S : UNIT_OPTS;
-const selNow = () => isSent() ? S.unitSelS : S.unitSel;
+const selKey = () => (isExam() ? (isSent() ? 'unitSelSX' : 'unitSelX') : (isSent() ? 'unitSelS' : 'unitSel'));
+const selNow = () => S[selKey()] || 'all';
+const setSel = v => { S[selKey()] = v; };
 function unitsOf(sel){ const o = optsNow().find(o => o[0] === sel) || optsNow()[0]; return o ? o[2] : []; }
 function buildList(){
   let list = [];
@@ -593,11 +596,12 @@ function resetToStart(){
     ? `${esc(unitName)} · ${noun} ${list.length}개 · 도전단계 <b>${S.tpm}타</b>${S.order === 'shuffle' ? ' · 섞기' : ''}<br>` +
       `목소리: ${esc(v ? v.label : '브라우저 음성')} · 새 ${noun}마다 ${S.repeat ? S.repeat + '번 읽어줘요' : '발음 꺼짐'}`
     : (isSent() ? '아직 문장이 없어요. 교재 문장 사진을 보내 문장을 추가해 주세요.'
-      : (S.unitSel.includes('my') && !parseCustom(S.customWords).length ? '설정 → 내 단어에 단어를 넣어 주세요.' : '단원을 골라 주세요.'));
+      : (selNow().includes('my') && !parseCustom(S.customWords).length ? '설정 → 내 단어에 단어를 넣어 주세요.' : '단원을 골라 주세요.'));
   el.startBtn.disabled = !list.length;
   if(!isExam()) preloadAhead();
 }
 function start(customList){
+  isRetry = !!customList;
   if(customList) list = customList;
   if(!list.length) return;
   idx = 0; st = freshStats(); st.startAt = performance.now();
@@ -635,6 +639,21 @@ function complete(){
   idx++;
   showWord();
 }
+/* after a unit is finished, make the next unit the default (per practice/exam mode) */
+let isRetry = false, prevSel = null;
+function advanceUnit(ok){
+  prevSel = null; $('sameBtn').hidden = true; $('againBtn').textContent = '다시 하기 (Enter)'; $('nextMsg').textContent = '';
+  const sel = selNow(), opts = optsNow().filter(o => o[2].length === 1 && o[0] !== 'my');
+  const i = opts.findIndex(o => o[0] === sel);
+  if(isRetry || i < 0 || sel === 'all' || sel === 'allmy') return;
+  if(!ok){ $('nextMsg').textContent = '80점 이상이면 다음 단원으로 넘어가요.'; return; }
+  if(i >= opts.length - 1){ $('nextMsg').textContent = '마지막 단원까지 모두 끝냈어요! 🎉'; return; }
+  prevSel = sel; setSel(opts[i + 1][0]); saveSettings();
+  $('nextMsg').textContent = `다음 단원 「${opts[i + 1][1]}」을(를) 기본으로 설정했어요.`;
+  $('againBtn').textContent = `다음 단원 시작 (Enter)`;
+  $('sameBtn').hidden = false;
+}
+$('sameBtn').onclick = () => { if(prevSel){ setSel(prevSel); saveSettings(); } resetToStart(); start(); };
 const isLetter = c => /[A-Za-z0-9]/.test(c);
 function renderExamHint(){
   const box = $('examHint');
@@ -672,6 +691,7 @@ function finishExam(){
   el.wrongList.innerHTML = wrong.map(w => `<span class="q">${esc(w.ko)} → <b>${esc(w.en)}</b> <i>(내 답: ${w.mine ? esc(w.mine) : '비움'})</i></span>`).join('');
   $('wrongBtn').textContent = '틀린 문제만 다시 풀기';
   $('wrongBtn').hidden = !wrong.length;
+  advanceUnit(score >= 80);
   el.doneOv.hidden = false;
   renderStats(); renderInfo(); renderKeyHint();
 }
@@ -691,6 +711,7 @@ function finish(){
   el.wrongTitle.textContent = wrong.length ? `한 번이라도 틀린 단어 ${wrong.length}개` : '틀린 단어가 하나도 없어요!';
   el.wrongList.textContent = wrong.map(w => w.en).join(' · ');
   $('wrongBtn').hidden = !wrong.length;
+  advanceUnit(true);
   el.doneOv.hidden = false;
   renderStats(); renderInfo(); renderKeyHint();
 }
@@ -787,10 +808,10 @@ $('helpClose').onclick = () => { el.helpOv.hidden = true; };
 function fillUnitSel(){
   const o = optsNow();
   el.unitSel.innerHTML = o.length ? o.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') : '<option value="all">(문장 없음)</option>';
-  if(!o.some(x => x[0] === selNow())){ if(isSent()) S.unitSelS = 'all'; else S.unitSel = 'all'; }
+  if(!o.some(x => x[0] === selNow())) setSel('all');
 }
 fillUnitSel();
-el.unitSel.onchange = () => { if(isSent()) S.unitSelS = el.unitSel.value; else S.unitSel = el.unitSel.value; saveSettings(); resetToStart(); };
+el.unitSel.onchange = () => { setSel(el.unitSel.value); saveSettings(); resetToStart(); };
 el.modeSel.onchange = () => { S.mode = el.modeSel.value; fillUnitSel(); saveSettings(); resetToStart(); };
 $('tMeaning').onclick = () => { S.showMeaning = !S.showMeaning; saveSettings(); renderMeta(); renderToggles(); refocus(); };
 $('tSound').onclick = () => {
@@ -1022,7 +1043,7 @@ $('openSettings').onclick = openSettings;
 $('closeSettings').onclick = closeSettings;
 $('closeSettings2').onclick = closeSettings;
 el.settingsBg.addEventListener('mousedown', e => { if(e.target === el.settingsBg) closeSettings(); });
-$('resetSettings').onclick = () => { S = Object.assign({}, DEFAULTS, {unitSel:S.unitSel, customWords:S.customWords, mode:S.mode, unitSelS:S.unitSelS}); saveSettings(); buildSettings(); renderAll(); listDirty = true; };
+$('resetSettings').onclick = () => { S = Object.assign({}, DEFAULTS, {unitSel:S.unitSel, customWords:S.customWords, mode:S.mode, unitSelS:S.unitSelS, unitSelX:S.unitSelX, unitSelSX:S.unitSelSX}); saveSettings(); buildSettings(); renderAll(); listDirty = true; };
 
 /* ================= boot ================= */
 buildKeyboard();

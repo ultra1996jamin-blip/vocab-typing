@@ -113,5 +113,16 @@ with sync_playwright() as p:
     page.click('#wrongBtn'); page.wait_for_timeout(150)
     print('retry wrong only ->', ev(page, 'list.length'), 'questions')
     page.screenshot(path=str(shots / 'h_exam_q.png'))
+    # finishing a unit with a good score makes the next unit the default (separately for practice / exam)
+    page.reload(); page.wait_for_timeout(600)
+    page.select_option('#modeSel', 'exam-words'); page.select_option('#unitSel', '1'); page.wait_for_timeout(100)
+    page.click('#startBtn'); page.wait_for_timeout(150)
+    for i in range(ev(page, 'list.length')):
+        page.keyboard.type(ev(page, 'cur.en'), delay=3); page.keyboard.press('Enter'); page.wait_for_timeout(20)
+    print('exam 100pt ->', page.inner_text('#nextMsg'), '| unitSelX =', ev(page, 'S.unitSelX'), '| unitSel (practice) =', ev(page, 'S.unitSel'), '| btn:', page.inner_text('#againBtn'))
+    assert ev(page, 'S.unitSelX') == '2' and ev(page, 'S.unitSel') == 'all'
+    page.keyboard.press('Enter'); page.wait_for_timeout(200)
+    print('Enter ->', ev(page, 'list.length'), 'questions from unit', ev(page, 'list[0].unit'))
+    page.reload(); page.wait_for_timeout(500); print('remembered after reload:', ev(page, 'S.mode'), ev(page, 'selNow()'))
     b.close()
 print('ERRORS:', errors or 'none')

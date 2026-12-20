@@ -739,6 +739,386 @@
     "jet lag is no fun, but you can beat it with these tips.": {
      "d": 2.872,
      "f": "data/audio/heart/jet-lag-is-no-fun-but-you-can-beat-it-wi-92cc6e.mp3"
+    },
+    "brushstroke": {
+     "d": 0.79,
+     "f": "data/audio/heart/brushstroke.mp3"
+    },
+    "long": {
+     "d": 0.568,
+     "f": "data/audio/heart/long.mp3"
+    },
+    "paste": {
+     "d": 0.6,
+     "f": "data/audio/heart/paste.mp3"
+    },
+    "canvas": {
+     "d": 0.682,
+     "f": "data/audio/heart/canvas.mp3"
+    },
+    "spot": {
+     "d": 0.63,
+     "f": "data/audio/heart/spot.mp3"
+    },
+    "vivid": {
+     "d": 0.606,
+     "f": "data/audio/heart/vivid.mp3"
+    },
+    "expressive": {
+     "d": 0.896,
+     "f": "data/audio/heart/expressive.mp3"
+    },
+    "seriously": {
+     "d": 0.789,
+     "f": "data/audio/heart/seriously.mp3"
+    },
+    "myth": {
+     "d": 0.545,
+     "f": "data/audio/heart/myth.mp3"
+    },
+    "wax": {
+     "d": 0.602,
+     "f": "data/audio/heart/wax.mp3"
+    },
+    "melt": {
+     "d": 0.586,
+     "f": "data/audio/heart/melt.mp3"
+    },
+    "passion": {
+     "d": 0.66,
+     "f": "data/audio/heart/passion.mp3"
+    },
+    "rotten": {
+     "d": 0.652,
+     "f": "data/audio/heart/rotten.mp3"
+    },
+    "invisible": {
+     "d": 0.78,
+     "f": "data/audio/heart/invisible.mp3"
+    },
+    "signal": {
+     "d": 0.617,
+     "f": "data/audio/heart/signal.mp3"
+    },
+    "sniff": {
+     "d": 0.6,
+     "f": "data/audio/heart/sniff.mp3"
+    },
+    "tongue": {
+     "d": 0.545,
+     "f": "data/audio/heart/tongue.mp3"
+    },
+    "unpleasant": {
+     "d": 0.797,
+     "f": "data/audio/heart/unpleasant.mp3"
+    },
+    "molecule": {
+     "d": 0.769,
+     "f": "data/audio/heart/molecule.mp3"
+    },
+    "float": {
+     "d": 0.615,
+     "f": "data/audio/heart/float.mp3"
+    },
+    "sensor": {
+     "d": 0.674,
+     "f": "data/audio/heart/sensor.mp3"
+    },
+    "brain": {
+     "d": 0.587,
+     "f": "data/audio/heart/brain.mp3"
+    },
+    "flavor": {
+     "d": 0.658,
+     "f": "data/audio/heart/flavor.mp3"
+    },
+    "concentrate": {
+     "d": 0.87,
+     "f": "data/audio/heart/concentrate.mp3"
+    },
+    "diagnose": {
+     "d": 0.803,
+     "f": "data/audio/heart/diagnose.mp3"
+    },
+    "million": {
+     "d": 0.662,
+     "f": "data/audio/heart/million.mp3"
+    },
+    "organ": {
+     "d": 0.593,
+     "f": "data/audio/heart/organ.mp3"
+    },
+    "odor": {
+     "d": 0.542,
+     "f": "data/audio/heart/odor.mp3"
+    },
+    "detect": {
+     "d": 0.689,
+     "f": "data/audio/heart/detect.mp3"
+    },
+    "disease": {
+     "d": 0.741,
+     "f": "data/audio/heart/disease.mp3"
+    },
+    "strange": {
+     "d": 0.7,
+     "f": "data/audio/heart/strange.mp3"
+    },
+    "cancer": {
+     "d": 0.666,
+     "f": "data/audio/heart/cancer.mp3"
+    },
+    "excellent": {
+     "d": 0.706,
+     "f": "data/audio/heart/excellent.mp3"
+    },
+    "sensitive": {
+     "d": 0.745,
+     "f": "data/audio/heart/sensitive.mp3"
+    },
+    "stage": {
+     "d": 0.644,
+     "f": "data/audio/heart/stage.mp3"
+    },
+    "breath": {
+     "d": 0.585,
+     "f": "data/audio/heart/breath.mp3"
+    },
+    "roast": {
+     "d": 0.588,
+     "f": "data/audio/heart/roast.mp3"
+    },
+    "complex": {
+     "d": 0.765,
+     "f": "data/audio/heart/complex.mp3"
+    },
+    "chemical": {
+     "d": 0.639,
+     "f": "data/audio/heart/chemical.mp3"
+    },
+    "compound": {
+     "d": 0.759,
+     "f": "data/audio/heart/compound.mp3"
+    },
+    "aroma": {
+     "d": 0.626,
+     "f": "data/audio/heart/aroma.mp3"
+    },
+    "steam": {
+     "d": 0.628,
+     "f": "data/audio/heart/steam.mp3"
+    },
+    "reaction": {
+     "d": 0.746,
+     "f": "data/audio/heart/reaction.mp3"
+    },
+    "temperature": {
+     "d": 0.721,
+     "f": "data/audio/heart/temperature.mp3"
+    },
+    "protein": {
+     "d": 0.706,
+     "f": "data/audio/heart/protein.mp3"
+    },
+    "generate": {
+     "d": 0.673,
+     "f": "data/audio/heart/generate.mp3"
+    },
+    "grill": {
+     "d": 0.541,
+     "f": "data/audio/heart/grill.mp3"
+    },
+    "moisture": {
+     "d": 0.706,
+     "f": "data/audio/heart/moisture.mp3"
+    },
+    "snack": {
+     "d": 0.606,
+     "f": "data/audio/heart/snack.mp3"
+    },
+    "novel": {
+     "d": 0.611,
+     "f": "data/audio/heart/novel.mp3"
+    },
+    "dip": {
+     "d": 0.546,
+     "f": "data/audio/heart/dip.mp3"
+    },
+    "emotion": {
+     "d": 0.705,
+     "f": "data/audio/heart/emotion.mp3"
+    },
+    "memory": {
+     "d": 0.641,
+     "f": "data/audio/heart/memory.mp3"
+    },
+    "sense": {
+     "d": 0.627,
+     "f": "data/audio/heart/sense.mp3"
+    },
+    "suddenly": {
+     "d": 0.683,
+     "f": "data/audio/heart/suddenly.mp3"
+    },
+    "narrator": {
+     "d": 0.674,
+     "f": "data/audio/heart/narrator.mp3"
+    },
+    "expert": {
+     "d": 0.708,
+     "f": "data/audio/heart/expert.mp3"
+    },
+    "recall": {
+     "d": 0.673,
+     "f": "data/audio/heart/recall.mp3"
+    },
+    "related": {
+     "d": 0.731,
+     "f": "data/audio/heart/related.mp3"
+    },
+    "effect": {
+     "d": 0.654,
+     "f": "data/audio/heart/effect.mp3"
+    },
+    "overcooked": {
+     "d": 0.801,
+     "f": "data/audio/heart/overcooked.mp3"
+    },
+    "pot": {
+     "d": 0.527,
+     "f": "data/audio/heart/pot.mp3"
+    },
+    "pour": {
+     "d": 0.534,
+     "f": "data/audio/heart/pour.mp3"
+    },
+    "place": {
+     "d": 0.636,
+     "f": "data/audio/heart/place.mp3"
+    },
+    "stove": {
+     "d": 0.626,
+     "f": "data/audio/heart/stove.mp3"
+    },
+    "evenly": {
+     "d": 0.658,
+     "f": "data/audio/heart/evenly.mp3"
+    },
+    "burn": {
+     "d": 0.585,
+     "f": "data/audio/heart/burn.mp3"
+    },
+    "double boiler": {
+     "d": 0.9,
+     "f": "data/audio/heart/double-boiler.mp3"
+    },
+    "boil": {
+     "d": 0.575,
+     "f": "data/audio/heart/boil.mp3"
+    },
+    "rise": {
+     "d": 0.605,
+     "f": "data/audio/heart/rise.mp3"
+    },
+    "convection": {
+     "d": 0.745,
+     "f": "data/audio/heart/convection.mp3"
+    },
+    "gender": {
+     "d": 0.581,
+     "f": "data/audio/heart/gender.mp3"
+    },
+    "hatch": {
+     "d": 0.553,
+     "f": "data/audio/heart/hatch.mp3"
+    },
+    "ratio": {
+     "d": 0.758,
+     "f": "data/audio/heart/ratio.mp3"
+    },
+    "gap": {
+     "d": 0.561,
+     "f": "data/audio/heart/gap.mp3"
+    },
+    "handful": {
+     "d": 0.709,
+     "f": "data/audio/heart/handful.mp3"
+    },
+    "extinct": {
+     "d": 0.772,
+     "f": "data/audio/heart/extinct.mp3"
+    },
+    "determine": {
+     "d": 0.708,
+     "f": "data/audio/heart/determine.mp3"
+    },
+    "lay": {
+     "d": 0.547,
+     "f": "data/audio/heart/lay.mp3"
+    },
+    "female": {
+     "d": 0.625,
+     "f": "data/audio/heart/female.mp3"
+    },
+    "male": {
+     "d": 0.572,
+     "f": "data/audio/heart/male.mp3"
+    },
+    "climate change": {
+     "d": 0.878,
+     "f": "data/audio/heart/climate-change.mp3"
+    },
+    "nest": {
+     "d": 0.564,
+     "f": "data/audio/heart/nest.mp3"
+    },
+    "chilly": {
+     "d": 0.559,
+     "f": "data/audio/heart/chilly.mp3"
+    },
+    "physical": {
+     "d": 0.684,
+     "f": "data/audio/heart/physical.mp3"
+    },
+    "ventilation": {
+     "d": 0.897,
+     "f": "data/audio/heart/ventilation.mp3"
+    },
+    "passenger": {
+     "d": 0.736,
+     "f": "data/audio/heart/passenger.mp3"
+    },
+    "underground": {
+     "d": 0.792,
+     "f": "data/audio/heart/underground.mp3"
+    },
+    "pump": {
+     "d": 0.566,
+     "f": "data/audio/heart/pump.mp3"
+    },
+    "station": {
+     "d": 0.702,
+     "f": "data/audio/heart/station.mp3"
+    },
+    "body heat": {
+     "d": 0.817,
+     "f": "data/audio/heart/body-heat.mp3"
+    },
+    "construction": {
+     "d": 0.839,
+     "f": "data/audio/heart/construction.mp3"
+    },
+    "capture": {
+     "d": 0.638,
+     "f": "data/audio/heart/capture.mp3"
+    },
+    "eco-friendly": {
+     "d": 0.851,
+     "f": "data/audio/heart/eco-friendly.mp3"
+    },
+    "extra": {
+     "d": 0.662,
+     "f": "data/audio/heart/extra.mp3"
     }
    }
   },
@@ -1481,6 +1861,386 @@
     "jet lag is no fun, but you can beat it with these tips.": {
      "d": 3.342,
      "f": "data/audio/michael/jet-lag-is-no-fun-but-you-can-beat-it-wi-92cc6e.mp3"
+    },
+    "brushstroke": {
+     "d": 0.863,
+     "f": "data/audio/michael/brushstroke.mp3"
+    },
+    "long": {
+     "d": 0.639,
+     "f": "data/audio/michael/long.mp3"
+    },
+    "paste": {
+     "d": 0.626,
+     "f": "data/audio/michael/paste.mp3"
+    },
+    "canvas": {
+     "d": 0.765,
+     "f": "data/audio/michael/canvas.mp3"
+    },
+    "spot": {
+     "d": 0.662,
+     "f": "data/audio/michael/spot.mp3"
+    },
+    "vivid": {
+     "d": 0.667,
+     "f": "data/audio/michael/vivid.mp3"
+    },
+    "expressive": {
+     "d": 0.92,
+     "f": "data/audio/michael/expressive.mp3"
+    },
+    "seriously": {
+     "d": 0.853,
+     "f": "data/audio/michael/seriously.mp3"
+    },
+    "myth": {
+     "d": 0.588,
+     "f": "data/audio/michael/myth.mp3"
+    },
+    "wax": {
+     "d": 0.639,
+     "f": "data/audio/michael/wax.mp3"
+    },
+    "melt": {
+     "d": 0.634,
+     "f": "data/audio/michael/melt.mp3"
+    },
+    "passion": {
+     "d": 0.683,
+     "f": "data/audio/michael/passion.mp3"
+    },
+    "rotten": {
+     "d": 0.716,
+     "f": "data/audio/michael/rotten.mp3"
+    },
+    "invisible": {
+     "d": 0.897,
+     "f": "data/audio/michael/invisible.mp3"
+    },
+    "signal": {
+     "d": 0.72,
+     "f": "data/audio/michael/signal.mp3"
+    },
+    "sniff": {
+     "d": 0.676,
+     "f": "data/audio/michael/sniff.mp3"
+    },
+    "tongue": {
+     "d": 0.565,
+     "f": "data/audio/michael/tongue.mp3"
+    },
+    "unpleasant": {
+     "d": 0.926,
+     "f": "data/audio/michael/unpleasant.mp3"
+    },
+    "molecule": {
+     "d": 0.82,
+     "f": "data/audio/michael/molecule.mp3"
+    },
+    "float": {
+     "d": 0.618,
+     "f": "data/audio/michael/float.mp3"
+    },
+    "sensor": {
+     "d": 0.73,
+     "f": "data/audio/michael/sensor.mp3"
+    },
+    "brain": {
+     "d": 0.693,
+     "f": "data/audio/michael/brain.mp3"
+    },
+    "flavor": {
+     "d": 0.735,
+     "f": "data/audio/michael/flavor.mp3"
+    },
+    "concentrate": {
+     "d": 0.881,
+     "f": "data/audio/michael/concentrate.mp3"
+    },
+    "diagnose": {
+     "d": 0.899,
+     "f": "data/audio/michael/diagnose.mp3"
+    },
+    "million": {
+     "d": 0.708,
+     "f": "data/audio/michael/million.mp3"
+    },
+    "organ": {
+     "d": 0.663,
+     "f": "data/audio/michael/organ.mp3"
+    },
+    "odor": {
+     "d": 0.613,
+     "f": "data/audio/michael/odor.mp3"
+    },
+    "detect": {
+     "d": 0.786,
+     "f": "data/audio/michael/detect.mp3"
+    },
+    "disease": {
+     "d": 0.807,
+     "f": "data/audio/michael/disease.mp3"
+    },
+    "strange": {
+     "d": 0.769,
+     "f": "data/audio/michael/strange.mp3"
+    },
+    "cancer": {
+     "d": 0.713,
+     "f": "data/audio/michael/cancer.mp3"
+    },
+    "excellent": {
+     "d": 0.772,
+     "f": "data/audio/michael/excellent.mp3"
+    },
+    "sensitive": {
+     "d": 0.859,
+     "f": "data/audio/michael/sensitive.mp3"
+    },
+    "stage": {
+     "d": 0.686,
+     "f": "data/audio/michael/stage.mp3"
+    },
+    "breath": {
+     "d": 0.655,
+     "f": "data/audio/michael/breath.mp3"
+    },
+    "roast": {
+     "d": 0.692,
+     "f": "data/audio/michael/roast.mp3"
+    },
+    "complex": {
+     "d": 0.862,
+     "f": "data/audio/michael/complex.mp3"
+    },
+    "chemical": {
+     "d": 0.72,
+     "f": "data/audio/michael/chemical.mp3"
+    },
+    "compound": {
+     "d": 0.834,
+     "f": "data/audio/michael/compound.mp3"
+    },
+    "aroma": {
+     "d": 0.722,
+     "f": "data/audio/michael/aroma.mp3"
+    },
+    "steam": {
+     "d": 0.688,
+     "f": "data/audio/michael/steam.mp3"
+    },
+    "reaction": {
+     "d": 0.819,
+     "f": "data/audio/michael/reaction.mp3"
+    },
+    "temperature": {
+     "d": 0.837,
+     "f": "data/audio/michael/temperature.mp3"
+    },
+    "protein": {
+     "d": 0.789,
+     "f": "data/audio/michael/protein.mp3"
+    },
+    "generate": {
+     "d": 0.729,
+     "f": "data/audio/michael/generate.mp3"
+    },
+    "grill": {
+     "d": 0.645,
+     "f": "data/audio/michael/grill.mp3"
+    },
+    "moisture": {
+     "d": 0.753,
+     "f": "data/audio/michael/moisture.mp3"
+    },
+    "snack": {
+     "d": 0.676,
+     "f": "data/audio/michael/snack.mp3"
+    },
+    "novel": {
+     "d": 0.7,
+     "f": "data/audio/michael/novel.mp3"
+    },
+    "dip": {
+     "d": 0.575,
+     "f": "data/audio/michael/dip.mp3"
+    },
+    "emotion": {
+     "d": 0.762,
+     "f": "data/audio/michael/emotion.mp3"
+    },
+    "memory": {
+     "d": 0.657,
+     "f": "data/audio/michael/memory.mp3"
+    },
+    "sense": {
+     "d": 0.693,
+     "f": "data/audio/michael/sense.mp3"
+    },
+    "suddenly": {
+     "d": 0.778,
+     "f": "data/audio/michael/suddenly.mp3"
+    },
+    "narrator": {
+     "d": 0.848,
+     "f": "data/audio/michael/narrator.mp3"
+    },
+    "expert": {
+     "d": 0.74,
+     "f": "data/audio/michael/expert.mp3"
+    },
+    "recall": {
+     "d": 0.754,
+     "f": "data/audio/michael/recall.mp3"
+    },
+    "related": {
+     "d": 0.762,
+     "f": "data/audio/michael/related.mp3"
+    },
+    "effect": {
+     "d": 0.748,
+     "f": "data/audio/michael/effect.mp3"
+    },
+    "overcooked": {
+     "d": 0.848,
+     "f": "data/audio/michael/overcooked.mp3"
+    },
+    "pot": {
+     "d": 0.534,
+     "f": "data/audio/michael/pot.mp3"
+    },
+    "pour": {
+     "d": 0.531,
+     "f": "data/audio/michael/pour.mp3"
+    },
+    "place": {
+     "d": 0.64,
+     "f": "data/audio/michael/place.mp3"
+    },
+    "stove": {
+     "d": 0.713,
+     "f": "data/audio/michael/stove.mp3"
+    },
+    "evenly": {
+     "d": 0.729,
+     "f": "data/audio/michael/evenly.mp3"
+    },
+    "burn": {
+     "d": 0.632,
+     "f": "data/audio/michael/burn.mp3"
+    },
+    "double boiler": {
+     "d": 1.009,
+     "f": "data/audio/michael/double-boiler.mp3"
+    },
+    "boil": {
+     "d": 0.621,
+     "f": "data/audio/michael/boil.mp3"
+    },
+    "rise": {
+     "d": 0.67,
+     "f": "data/audio/michael/rise.mp3"
+    },
+    "convection": {
+     "d": 0.834,
+     "f": "data/audio/michael/convection.mp3"
+    },
+    "gender": {
+     "d": 0.656,
+     "f": "data/audio/michael/gender.mp3"
+    },
+    "hatch": {
+     "d": 0.622,
+     "f": "data/audio/michael/hatch.mp3"
+    },
+    "ratio": {
+     "d": 0.788,
+     "f": "data/audio/michael/ratio.mp3"
+    },
+    "gap": {
+     "d": 0.615,
+     "f": "data/audio/michael/gap.mp3"
+    },
+    "handful": {
+     "d": 0.821,
+     "f": "data/audio/michael/handful.mp3"
+    },
+    "extinct": {
+     "d": 0.811,
+     "f": "data/audio/michael/extinct.mp3"
+    },
+    "determine": {
+     "d": 0.845,
+     "f": "data/audio/michael/determine.mp3"
+    },
+    "lay": {
+     "d": 0.577,
+     "f": "data/audio/michael/lay.mp3"
+    },
+    "female": {
+     "d": 0.731,
+     "f": "data/audio/michael/female.mp3"
+    },
+    "male": {
+     "d": 0.662,
+     "f": "data/audio/michael/male.mp3"
+    },
+    "climate change": {
+     "d": 1.036,
+     "f": "data/audio/michael/climate-change.mp3"
+    },
+    "nest": {
+     "d": 0.64,
+     "f": "data/audio/michael/nest.mp3"
+    },
+    "chilly": {
+     "d": 0.611,
+     "f": "data/audio/michael/chilly.mp3"
+    },
+    "physical": {
+     "d": 0.798,
+     "f": "data/audio/michael/physical.mp3"
+    },
+    "ventilation": {
+     "d": 1.05,
+     "f": "data/audio/michael/ventilation.mp3"
+    },
+    "passenger": {
+     "d": 0.807,
+     "f": "data/audio/michael/passenger.mp3"
+    },
+    "underground": {
+     "d": 0.941,
+     "f": "data/audio/michael/underground.mp3"
+    },
+    "pump": {
+     "d": 0.568,
+     "f": "data/audio/michael/pump.mp3"
+    },
+    "station": {
+     "d": 0.781,
+     "f": "data/audio/michael/station.mp3"
+    },
+    "body heat": {
+     "d": 0.886,
+     "f": "data/audio/michael/body-heat.mp3"
+    },
+    "construction": {
+     "d": 0.913,
+     "f": "data/audio/michael/construction.mp3"
+    },
+    "capture": {
+     "d": 0.722,
+     "f": "data/audio/michael/capture.mp3"
+    },
+    "eco-friendly": {
+     "d": 0.941,
+     "f": "data/audio/michael/eco-friendly.mp3"
+    },
+    "extra": {
+     "d": 0.737,
+     "f": "data/audio/michael/extra.mp3"
     }
    }
   },
