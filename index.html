@@ -71,6 +71,9 @@ svg{display:block}
 .sent .meaning{font-size:20px}
 .exam .word-card .label{font-size:clamp(24px,3vw,36px);line-height:1.35;font-weight:700;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid rgba(255,255,255,.35)}
 .exam .toggles,.exam .upcoming,.exam .meaning,.exam #replay,.exam .levels,.exam .lv-title,.exam .arrow,.exam .track,.exam .stats .srow:nth-child(n+2){display:none}
+#hintBtn{display:none;margin-top:10px}.exam #hintBtn{display:inline-block}
+.exam-hint{display:none;margin-top:10px;font-size:clamp(20px,2.4vw,30px);letter-spacing:.14em;color:var(--accent);font-weight:600;white-space:pre-wrap;text-align:center;min-height:1.4em}
+.exam .exam-hint{display:block}
 .wrong .q{display:block;text-align:left;margin:3px 0}.wrong .q i{font-style:normal;color:var(--muted)}
 .meaning{margin-top:14px;font-size:19px;min-height:28px;text-align:center}
 .meaning .pron{color:var(--muted);font-size:15px;margin-left:8px}
@@ -210,6 +213,8 @@ textarea{width:100%;min-height:110px;resize:vertical}
     </div>
     <div class="meaning" id="meaning"></div>
     <input class="entry" id="entry" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="단어 입력">
+    <div class="exam-hint" id="examHint"></div>
+    <button class="pill" id="hintBtn">💡 힌트 (Tab)</button>
     <div class="hint" id="hint"></div>
 
     <section class="panel">
@@ -566,9 +571,9 @@ function speakTTS(key, p, done){
 /* ================= session ================= */
 let list = [], idx = 0, cur = null, prev = '';
 let running = false, paused = false, composing = false;
-let firstKeyAt = 0, wordErr = false, pausedAt = 0;
+let firstKeyAt = 0, wordErr = false, pausedAt = 0, hintN = 0;
 let st = freshStats();
-function freshStats(){ return {keys:0, ok:0, bad:0, strokes:0, time:0, words:0, late:0, last:0, best:0, wrong:new Map(), startAt:0, right:0}; }
+function freshStats(){ return {keys:0, ok:0, bad:0, strokes:0, time:0, words:0, late:0, last:0, best:0, wrong:new Map(), startAt:0, right:0, correct:0, hinted:0}; }
 
 function resetToStart(){
   stopSpeech();
@@ -583,7 +588,7 @@ function resetToStart(){
   $('startTitle').textContent = $('modeTitle').textContent;
   $('testBtn').hidden = isExam();
   el.startInfo.innerHTML = list.length && isExam()
-    ? `${esc(unitName)} · ${noun} ${list.length}문제 (순서 섞임)<br>한글 뜻만 보여요. 영어로 쓰고 <b>Enter</b>로 제출하세요.<br>발음·힌트 없음 · 점수는 마지막에 알려줘요`
+    ? `${esc(unitName)} · ${noun} ${list.length}문제 (순서 섞임)<br>한글 뜻만 보여요. 영어로 쓰고 <b>Enter</b> 또는 <b>스페이스 두 번</b>으로 제출하세요.<br>발음 없음 · 힌트(Tab)는 누를 때마다 글자 하나 · 힌트 쓰고 맞히면 0.5점<br>점수는 마지막에 알려줘요`
     : list.length
     ? `${esc(unitName)} · ${noun} ${list.length}개 · 도전단계 <b>${S.tpm}타</b>${S.order === 'shuffle' ? ' · 섞기' : ''}<br>` +
       `목소리: ${esc(v ? v.label : '브라우저 음성')} · 새 ${noun}마다 ${S.repeat ? S.repeat + '번 읽어줘요' : '발음 꺼짐'}`
@@ -604,9 +609,9 @@ function start(customList){
 function showWord(){
   if(idx >= list.length){ finish(); return; }
   cur = list[idx];
-  el.entry.value = ''; prev = ''; wordErr = false; firstKeyAt = 0;
+  el.entry.value = ''; prev = ''; wordErr = false; firstKeyAt = 0; hintN = 0;
   el.entry.maxLength = isExam() ? 100 : cur.en.length + 6;
-  showHint(isExam() ? '영어로 쓰고 Enter를 누르세요. 모르면 빈 칸으로 Enter.' : '');
+  showHint(isExam() ? '영어로 쓰고 Enter 또는 스페이스 두 번. 막히면 힌트(Tab)로 글자를 하나씩 볼 수 있어요.' : '');
   renderAll();
   if(isExam()) return;
   preloadAhead();
@@ -630,12 +635,30 @@ function complete(){
   idx++;
   showWord();
 }
+const isLetter = c => /[A-Za-z0-9]/.test(c);
+function renderExamHint(){
+  const box = $('examHint');
+  if(!isExam() || !cur || !hintN){ box.textContent = ''; return; }
+  let k = 0;
+  box.textContent = [...cur.en].map(c => {
+    if(c === ' ') return '  ';
+    if(!isLetter(c)) return c;
+    return k++ < hintN ? c : '_';
+  }).join(' ').replace(/ {5}/g, '   ');
+}
+function examHint(){
+  if(!isExam() || !running || paused || !cur) return;
+  const total = [...cur.en].filter(isLetter).length;
+  if(hintN < total) hintN++;
+  renderExamHint(); refocus();
+}
+$('hintBtn').onclick = examHint;
 const normAns = s => s.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').toLowerCase();
 function examSubmit(){
   const ans = el.entry.value;
   const good = ans.trim() && list.some(w => w.ko === cur.ko && normAns(w.en) === normAns(ans));
   st.words++;
-  if(good) st.right++; else st.wrong.set(keyOf(cur.en), Object.assign({}, cur, {mine: ans.trim()}));
+  if(good){ st.correct++; if(hintN){ st.right += 0.5; st.hinted++; } else st.right++; } else st.wrong.set(keyOf(cur.en), Object.assign({}, cur, {mine: ans.trim()}));
   idx++;
   showWord();
 }
@@ -643,7 +666,7 @@ function finishExam(){
   const tot = st.startAt ? Math.round((performance.now() - st.startAt) / 1000) : 0;
   const n = st.words, score = n ? Math.round(st.right / n * 100) : 0;
   $('doneTitle').textContent = '시험 끝!';
-  el.result.innerHTML = `<div>점수<b>${score}점</b></div><div>정답<b>${st.right} / ${n}</b></div><div>걸린 시간<b>${fmtTime(tot)}</b></div>`;
+  el.result.innerHTML = `<div>점수<b>${score}점</b></div><div>정답<b>${st.correct} / ${n}</b></div><div>걸린 시간<b>${fmtTime(tot)}</b></div>` + (st.hinted ? `<div>힌트 쓴 문제<b>${st.hinted}개</b></div>` : '');
   const wrong = [...st.wrong.values()];
   el.wrongTitle.textContent = wrong.length ? `틀린 ${isSent() ? '문장' : '단어'} ${wrong.length}개 (뜻 → 정답, 내 답)` : '모두 맞았어요! 만점!';
   el.wrongList.innerHTML = wrong.map(w => `<span class="q">${esc(w.ko)} → <b>${esc(w.en)}</b> <i>(내 답: ${w.mine ? esc(w.mine) : '비움'})</i></span>`).join('');
@@ -695,7 +718,13 @@ el.entry.addEventListener('input', e => {
   if(composing || e.isComposing) return;
   let v = el.entry.value;
   if(HANGUL.test(v)){ el.entry.value = prev; showHint(HANGUL_MSG); return; }
-  if(isExam()){ prev = v; if(el.hint.textContent === HANGUL_MSG) showHint(''); renderWord(); return; }
+  if(isExam()){
+    if(v.endsWith('  ')){                       // Space twice = submit (same as Enter)
+      v = v.replace(/\s+$/, ''); el.entry.value = v;
+      if(v){ prev = v; examSubmit(); return; }
+    }
+    prev = v; if(el.hint.textContent === HANGUL_MSG) showHint(''); renderWord(); return;
+  }
   const t = cur.en;
   if(v.length > prev.length && v.startsWith(prev)){
     if(!firstKeyAt) firstKeyAt = performance.now();
@@ -715,7 +744,7 @@ el.entry.addEventListener('input', e => {
   if(S.advance === 'auto' && sameText(prev, t)) complete();
 });
 el.entry.addEventListener('keydown', e => {
-  if(e.key === 'Tab'){ e.preventDefault(); if(cur && !isExam()) speak(cur.en, {auto:false}); return; }
+  if(e.key === 'Tab'){ e.preventDefault(); if(isExam()) examHint(); else if(cur) speak(cur.en, {auto:false}); return; }
   if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); pause(); return; }
   if(!running || paused || !cur || e.isComposing) return;
   if(isExam()){ if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); examSubmit(); } return; }
@@ -850,7 +879,7 @@ function renderLevels(){
 }
 function renderWord(){
   if(!cur){ el.word.innerHTML = ''; el.entry.classList.remove('err'); return; }
-  if(isExam()){ el.word.innerHTML = esc(el.entry.value) + (running ? '<span class="caret"></span>' : ''); el.entry.classList.remove('err'); return; }
+  if(isExam()){ renderExamHint(); el.word.innerHTML = esc(el.entry.value) + (running ? '<span class="caret"></span>' : ''); el.entry.classList.remove('err'); return; }
   const t = cur.en, v = el.entry.value;
   let h = '', anyBad = false;
   const n = Math.max(t.length, v.length);
@@ -910,7 +939,7 @@ function renderTrack(tpm){
 function renderInfo(){
   if(!S.showInfo){ el.info.innerHTML = ''; return; }
   const bits = [];
-  if(isExam()){ el.info.innerHTML = '시험 모드<br>발음 · 힌트 없이 한글 뜻만 보여요.<br>Enter로 제출해요.'; return; }
+  if(isExam()){ el.info.innerHTML = '시험 모드<br>발음 없이 한글 뜻만 보여요.<br>힌트(Tab)를 쓰고 맞히면 0.5점이에요.<br>Enter 또는 스페이스 두 번으로 제출해요.'; return; }
   if(lastPlan && running){
     const p = lastPlan;
     const src = p.tts ? (p.measured ? '브라우저 음성' : '브라우저 음성(길이 추정)') : '원어민 음성';
