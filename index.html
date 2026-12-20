@@ -327,14 +327,18 @@ const optsFor = (items, extra) => {
 };
 const UNIT_OPTS = optsFor(BUILTIN, us => [['my', '내 단어', ['my']], ['allmy', '전체 + 내 단어', us.concat(['my'])]]);
 const UNIT_OPTS_S = optsFor(SENTS);
-const LEVELS = [100,200,300,400,500,600,800,1000];
+const LEVELS = [50,100,200,300,400,500,600,800,1000];
+const LEVELS_S = [30,50,70,100,150,200,300];
+const levelsNow = () => isSent() ? LEVELS_S : LEVELS;
+const tpmKey = () => isSent() ? 'tpmS' : 'tpm';
+const tpmNow = () => +S[tpmKey()] || 100;
 
 /* ================= settings ================= */
 const DEFAULTS = {
   voice: VOICES.length ? VOICES[0].id : 'browser', voiceURI:'', repeat:1, lastRepeat:1, volume:100,
-  tpm:300, autoRate:true, margin:90, latency:80, baseRate:1, maxRate:2,
+  tpm:300, tpmS:100, autoRate:true, margin:90, latency:80, baseRate:1, maxRate:2,
   lookahead:5, advance:'auto', typo:'allow', order:'seq',
-  showMeaning:true, showPron:true, showNext:true, showInfo:true, showKeyboard:true,
+  showMeaning:true, showPron:true, showNext:true, showInfo:true, showKeyboard:!(window.matchMedia && matchMedia('(pointer:coarse)').matches),
   unitSel:'all', customWords:'', mode:'words', unitSelS:'all', unitSelX:'all', unitSelSX:'all'
 };
 const STORE = 'vocab-typing-settings-v2';
@@ -357,11 +361,12 @@ const FIELDS = [
   {k:'volume', label:'볼륨', type:'range', min:0, max:100, step:5, fmt:v => v + '%'},
   {k:'_preview', label:'미리 듣기', type:'button', text:'🔊 지금 설정으로 들어보기'},
   {sec:'속도 맞춤'},
-  {k:'tpm', label:'목표 타수', type:'range', min:100, max:1000, step:10, fmt:v => v + ' 타/분', note:'아래 도전단계와 같은 값이에요.'},
+  {k:'tpm', label:'목표 타수 (낱말)', type:'range', min:30, max:1000, step:10, fmt:v => v + ' 타/분', note:'낱말 연습의 도전단계와 같은 값이에요.'},
+  {k:'tpmS', label:'목표 타수 (문장)', type:'range', min:20, max:400, step:10, fmt:v => v + ' 타/분', note:'문장은 천천히 읽혀요. 낮을수록 발음이 느긋하게 끝나도 돼요.'},
   {k:'autoRate', label:'자동 속도 맞춤', type:'check', text:'입력이 끝나기 전에 발음이 끝나도록 재생 속도를 올림'},
   {k:'margin', label:'여유 비율', type:'range', min:50, max:100, step:5, fmt:v => v + '%', note:'예상 입력 시간의 몇 % 안에 발음을 끝낼지. 낮을수록 더 일찍 끝나요.'},
   {k:'latency', label:'재생 지연 보정', type:'range', min:0, max:300, step:10, fmt:v => v + ' ms', note:'단어가 뜬 뒤 소리가 실제로 나기까지 걸리는 시간만큼 빼고 계산해요.'},
-  {k:'baseRate', label:'기본 속도', type:'range', min:0.7, max:1.5, step:0.05, fmt:v => '×' + (+v).toFixed(2)},
+  {k:'baseRate', label:'기본 속도', type:'range', min:0.5, max:1.5, step:0.05, fmt:v => '×' + (+v).toFixed(2)},
   {k:'maxRate', label:'최대 속도', type:'range', min:1, max:3, step:0.1, fmt:v => '×' + (+v).toFixed(1), note:'이보다 빠르게는 안 올려요. 걸리면 왼쪽 아래 정보에 표시돼요.'},
   {k:'_calc', type:'calc'},
   {sec:'미리 로딩'},
@@ -508,7 +513,7 @@ function ttsEstimate(key){ return ttsDur.has(key) ? ttsDur.get(key) : 0.32 + 0.0
 let playing = null, lastPlan = null;
 function plan(word, dur, auto){
   const keys = word.length + (S.advance === 'enter' ? 1 : 0);
-  const typeSec = keys / (S.tpm / 60);
+  const typeSec = keys / (tpmNow() / 60);
   const allowed = Math.max(0.05, typeSec * S.margin / 100 - S.latency / 1000);
   let rate = +S.baseRate, capped = false;
   if(auto && S.autoRate && dur / allowed > rate) rate = dur / allowed;
@@ -593,7 +598,7 @@ function resetToStart(){
   el.startInfo.innerHTML = list.length && isExam()
     ? `${esc(unitName)} · ${noun} ${list.length}문제 (순서 섞임)<br>한글 뜻만 보여요. 영어로 쓰고 <b>Enter</b> 또는 <b>스페이스 두 번</b>으로 제출하세요.<br>발음 없음 · 힌트(Tab)는 누를 때마다 글자 하나 · 힌트 쓰고 맞히면 0.5점<br>점수는 마지막에 알려줘요`
     : list.length
-    ? `${esc(unitName)} · ${noun} ${list.length}개 · 도전단계 <b>${S.tpm}타</b>${S.order === 'shuffle' ? ' · 섞기' : ''}<br>` +
+    ? `${esc(unitName)} · ${noun} ${list.length}개 · 도전단계 <b>${tpmNow()}타</b>${S.order === 'shuffle' ? ' · 섞기' : ''}<br>` +
       `목소리: ${esc(v ? v.label : '브라우저 음성')} · 새 ${noun}마다 ${S.repeat ? S.repeat + '번 읽어줘요' : '발음 꺼짐'}`
     : (isSent() ? '아직 문장이 없어요. 교재 문장 사진을 보내 문장을 추가해 주세요.'
       : (selNow().includes('my') && !parseCustom(S.customWords).length ? '설정 → 내 단어에 단어를 넣어 주세요.' : '단원을 골라 주세요.'));
@@ -675,6 +680,7 @@ $('hintBtn').onclick = examHint;
 const normAns = s => s.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').toLowerCase();
 function examSubmit(){
   const ans = el.entry.value;
+  if(HANGUL.test(ans)){ showHint(HANGUL_MSG); return; }
   const good = ans.trim() && list.some(w => w.ko === cur.ko && normAns(w.en) === normAns(ans));
   st.words++;
   if(good){ st.correct++; if(hintN){ st.right += 0.5; st.hinted++; } else st.right++; } else st.wrong.set(keyOf(cur.en), Object.assign({}, cur, {mine: ans.trim()}));
@@ -730,18 +736,24 @@ function resume(){
 /* ================= input ================= */
 const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
 const HANGUL_MSG = '한글로 입력되고 있어요. 한/영 키를 눌러 영어로 바꿔 주세요.';
-el.entry.addEventListener('compositionstart', () => { composing = true; showHint(HANGUL_MSG); });
-el.entry.addEventListener('compositionend', () => { composing = false; el.entry.value = prev; renderWord(); });
+/* Android keyboards (Gboard etc.) compose even English words, so composition must not be treated as Hangul.
+   We always read the field value; only real Hangul characters are rejected. */
+el.entry.addEventListener('compositionstart', () => { composing = true; });
+el.entry.addEventListener('compositionend', () => { composing = false; handleInput(); });
 el.entry.addEventListener('paste', e => e.preventDefault());
 el.entry.addEventListener('drop', e => e.preventDefault());
-el.entry.addEventListener('input', e => {
+el.entry.addEventListener('input', () => handleInput());
+function handleInput(){
   if(!running || paused || !cur){ el.entry.value = ''; return; }
-  if(composing || e.isComposing) return;
   let v = el.entry.value;
-  if(HANGUL.test(v)){ el.entry.value = prev; showHint(HANGUL_MSG); return; }
+  if(HANGUL.test(v)){                              // real Hangul (desktop IME in 한글 mode)
+    showHint(HANGUL_MSG);
+    if(!composing){ el.entry.value = prev; }       // leave an active composition alone until it ends
+    return;
+  }
   if(isExam()){
-    if(v.endsWith('  ')){                       // Space twice = submit (same as Enter)
-      v = v.replace(/\s+$/, ''); el.entry.value = v;
+    if(/\s\s$/.test(v) || /[A-Za-z0-9]\. $/.test(v)){   // Space twice (Android turns it into ". ") = submit
+      v = v.replace(/[.\s]+$/, ''); el.entry.value = v;
       if(v){ prev = v; examSubmit(); return; }
     }
     prev = v; if(el.hint.textContent === HANGUL_MSG) showHint(''); renderWord(); return;
@@ -763,17 +775,17 @@ el.entry.addEventListener('input', e => {
   if(el.hint.textContent === HANGUL_MSG) showHint('');
   renderWord(); renderStats(); renderKeyHint();
   if(S.advance === 'auto' && sameText(prev, t)) complete();
-});
+}
 el.entry.addEventListener('keydown', e => {
   if(e.key === 'Tab'){ e.preventDefault(); if(isExam()) examHint(); else if(cur) speak(cur.en, {auto:false}); return; }
   if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); pause(); return; }
-  if(!running || paused || !cur || e.isComposing) return;
+  if(!running || paused || !cur || (e.isComposing && e.key !== 'Enter')) return;
   if(isExam()){ if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); examSubmit(); } return; }
   if(S.advance === 'enter'){
     const v = el.entry.value;
     if(e.key === 'Enter' || (e.key === ' ' && v.length >= cur.en.length)){
       e.preventDefault(); e.stopPropagation();
-      if(!v.length) return;
+      if(!v.length || HANGUL.test(v)) return;
       st.keys++; if(sameText(v, cur.en)) st.ok++; else { st.bad++; wordErr = true; }
       complete();
     }
@@ -792,6 +804,7 @@ document.addEventListener('keydown', e => {
   else if(!el.doneOv.hidden){ e.preventDefault(); resetToStart(); start(); }
 });
 document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
+$('stage').addEventListener('click', e => { if(running && !paused && !e.target.closest('button')) el.entry.focus(); });
 $('stage').addEventListener('mousedown', e => { if(running && !paused && e.target !== el.entry && !e.target.closest('button')){ e.preventDefault(); el.entry.focus(); } });
 el.startBtn.onclick = () => start();
 $('testBtn').onclick = () => { const w = list[0] ? list[0].en : 'photograph'; speak(w, {auto:false}); };
@@ -819,10 +832,10 @@ $('tSound').onclick = () => {
   saveSettings(); renderToggles(); renderInfo(); refocus();
 };
 $('tKeyboard').onclick = () => { S.showKeyboard = !S.showKeyboard; saveSettings(); renderToggles(); refocus(); };
-function setLevel(v){ S.tpm = v; saveSettings(); renderLevels(); renderTrack(); renderInfo(); if(!running) resetToStart(); refocus(); }
+function setLevel(v){ S[tpmKey()] = v; saveSettings(); renderLevels(); renderTrack(); renderInfo(); if(!running) resetToStart(); refocus(); }
 el.levels.onclick = e => { const b = e.target.closest('.lv'); if(b) setLevel(+b.dataset.v); };
-$('lvPrev').onclick = () => { const lower = LEVELS.filter(l => l < S.tpm); setLevel(lower.length ? lower[lower.length - 1] : LEVELS[0]); };
-$('lvNext').onclick = () => { const up = LEVELS.find(l => l > S.tpm); setLevel(up || LEVELS[LEVELS.length - 1]); };
+$('lvPrev').onclick = () => { const L = levelsNow(), lower = L.filter(l => l < tpmNow()); setLevel(lower.length ? lower[lower.length - 1] : L[0]); };
+$('lvNext').onclick = () => { const L = levelsNow(), up = L.find(l => l > tpmNow()); setLevel(up || L[L.length - 1]); };
 function refocus(){ if(running && !paused) el.entry.focus(); }
 
 /* ================= on-screen keyboard ================= */
@@ -896,7 +909,7 @@ function renderToggles(){
   el.keyboard.hidden = !S.showKeyboard;
 }
 function renderLevels(){
-  el.levels.innerHTML = LEVELS.map(l => `<button class="lv${l === S.tpm ? ' on' : ''}" data-v="${l}">${l}</button>`).join('');
+  el.levels.innerHTML = levelsNow().map(l => `<button class="lv${l === tpmNow() ? ' on' : ''}" data-v="${l}">${l}</button>`).join('');
 }
 function renderWord(){
   if(!cur){ el.word.innerHTML = ''; el.entry.classList.remove('err'); return; }
@@ -952,10 +965,10 @@ function renderStats(){
 }
 function renderTrack(tpm){
   if(tpm === undefined) tpm = liveTpm();
-  const max = 1000, pct = v => Math.min(100, v / max * 100);
+  const max = isSent() ? 300 : 1000, pct = v => Math.min(100, v / max * 100);
   el.trackFill.style.width = pct(tpm) + '%';
   el.turtle.style.left = `max(10px, ${pct(tpm)}%)`;
-  el.tTick.style.left = pct(S.tpm) + '%';
+  el.tTick.style.left = pct(tpmNow()) + '%';
 }
 function renderInfo(){
   if(!S.showInfo){ el.info.innerHTML = ''; return; }
@@ -986,7 +999,7 @@ function fillVoiceSelect(sel){
 function calcText(){
   const sample = w => { const r = clipRec(w); return plan(w, r ? r.d : ttsEstimate(w), true); };
   const a = sample('son'), b = sample('magazine');
-  return `글자당 ${(60 / S.tpm).toFixed(2)}초. 예) son(${a.keys}타) 입력 ${a.typeSec.toFixed(2)}초 → 발음 ×${a.rate.toFixed(2)}로 ${a.playSec.toFixed(2)}초 · ` +
+  return `글자당 ${(60 / tpmNow()).toFixed(2)}초. 예) son(${a.keys}타) 입력 ${a.typeSec.toFixed(2)}초 → 발음 ×${a.rate.toFixed(2)}로 ${a.playSec.toFixed(2)}초 · ` +
          `magazine(${b.keys}타) 입력 ${b.typeSec.toFixed(2)}초 → ×${b.rate.toFixed(2)}로 ${b.playSec.toFixed(2)}초`;
 }
 function buildSettings(){
