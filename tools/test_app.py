@@ -71,5 +71,12 @@ with sync_playwright() as p:
     # narrow viewport
     page.set_viewport_size({'width': 820, 'height': 900}); page.keyboard.press('Enter'); page.wait_for_timeout(200)
     page.screenshot(path=str(shots / 'f_narrow.png'))
+    if ev(page, 'SENTS.length'):            # sentence mode check (runs once data/sentences.json has entries)
+        page.reload(); page.wait_for_timeout(600)
+        page.select_option('#modeSel', 'sentences'); page.wait_for_timeout(150)
+        page.click('#startBtn'); page.wait_for_timeout(200)
+        page.keyboard.type(ev(page, 'cur.en'), delay=200)
+        print('sentence mode: typed 1 sentence -> idx', ev(page, 'idx'), 'late', ev(page, 'st.late'))
+        page.select_option('#modeSel', 'words')
     b.close()
 print('ERRORS:', errors or 'none')

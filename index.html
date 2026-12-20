@@ -64,6 +64,11 @@ svg{display:block}
 @keyframes blink{50%{opacity:0}}
 .upcoming{grid-column:3;display:flex;gap:34px;color:var(--next);font-size:clamp(34px,4.4vw,56px);white-space:nowrap;overflow:hidden;font-weight:500;-webkit-mask-image:linear-gradient(90deg,#000 75%,transparent);mask-image:linear-gradient(90deg,#000 75%,transparent)}
 .upcoming span:nth-child(2){opacity:.75}
+.sent .word-card{min-width:min(760px,92%)}
+.sent .word{font-size:clamp(22px,2.6vw,32px);white-space:pre-wrap;line-height:1.55}
+.sent .entry{width:min(860px,92%);font-size:22px}
+.sent .upcoming{font-size:clamp(16px,1.8vw,22px)}
+.sent .meaning{font-size:20px}
 .meaning{margin-top:14px;font-size:19px;min-height:28px;text-align:center}
 .meaning .pron{color:var(--muted);font-size:15px;margin-left:8px}
 .entry{margin-top:10px;width:260px;max-width:90%;border:0;border-bottom:2px solid var(--accent);background:transparent;text-align:center;font:inherit;font-size:30px;padding:4px 6px;color:var(--ink);outline:none}
@@ -170,10 +175,14 @@ textarea{width:100%;min-height:110px;resize:vertical}
 <div class="app">
   <aside class="side">
     <div class="side-sel">
+      <label for="modeSel">연습 종류</label>
+      <select id="modeSel"><option value="words">낱말</option><option value="sentences">문장</option></select>
+    </div>
+    <div class="side-sel">
       <label for="unitSel">단원 선택</label>
       <select id="unitSel"></select>
     </div>
-    <div class="mode-title"><span>낱말 연습</span></div>
+    <div class="mode-title"><span id="modeTitle">낱말 연습</span></div>
     <div class="ring">
       <svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="48" fill="none" stroke="#e7cfc6" stroke-width="9"/><circle id="ringArc" cx="56" cy="56" r="48" fill="none" stroke="#e17f5e" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg>
       <div class="txt"><b id="ringNum">0</b><small id="ringTot">/ 0 단어</small></div>
@@ -193,7 +202,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
       <button class="pill" id="tSound">발음 듣기</button>
     </div>
     <div class="word-row">
-      <div class="word-card"><div class="label">입력할 단어</div><div class="word" id="word" aria-live="polite"></div></div>
+      <div class="word-card"><div class="label" id="wordLabel">입력할 단어</div><div class="word" id="word" aria-live="polite"></div></div>
       <div class="upcoming" id="next"></div>
     </div>
     <div class="meaning" id="meaning"></div>
@@ -273,13 +282,15 @@ textarea{width:100%;min-height:110px;resize:vertical}
   const fail = (msg) => { const d = document.getElementById('loadErr'); d.style.display = 'block'; d.innerHTML = msg; };
   try{
     let words, voices;
-    if(window.APP_INLINE){ words = window.APP_INLINE.words; voices = window.APP_INLINE.voices; }   // offline single-file build
+    let sents = [];
+    if(window.APP_INLINE){ words = window.APP_INLINE.words; voices = window.APP_INLINE.voices; sents = window.APP_INLINE.sentences || []; }   // offline single-file build
     else{
       const get = async u => { const r = await fetch(u, {cache:'no-cache'}); if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
       words = await get('data/words.json');
       voices = (await get('data/audio/manifest.json')).voices;
+      try{ sents = await get('data/sentences.json'); }catch(e){ sents = []; }   // optional file
     }
-    window.APP_WORDS = words; window.APP_VOICES = voices;
+    window.APP_WORDS = words; window.APP_VOICES = voices; window.APP_SENTENCES = sents;
     if(document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r));
     const s = document.createElement('script');
     s.textContent = document.getElementById('appjs').textContent;
@@ -297,12 +308,16 @@ textarea{width:100%;min-height:110px;resize:vertical}
 /* ================= data ================= */
 const BUILTIN = window.APP_WORDS;
 const VOICES = window.APP_VOICES;
+const SENTS = window.APP_SENTENCES || [];
 // units come from data/words.json, so a new unit shows up as soon as the file changes
 const UNITS = [...new Set(BUILTIN.map(w => w.unit))].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
 const UNIT_LABEL = u => /^\d+$/.test(String(u)) ? `Unit ${u}` : String(u);
-const UNIT_OPTS = [['all', UNITS.length > 1 ? `전체 (${UNITS.length}개 단원)` : '전체', UNITS]]
-  .concat(UNITS.map(u => [String(u), UNIT_LABEL(u), [u]]))
-  .concat([['my', '내 단어', ['my']], ['allmy', '전체 + 내 단어', UNITS.concat(['my'])]]);
+const optsFor = (items, extra) => {
+  const us = [...new Set(items.map(w => w.unit))].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
+  return [['all', us.length > 1 ? `전체 (${us.length}개 단원)` : '전체', us]].concat(us.map(u => [String(u), UNIT_LABEL(u), [u]])).concat(extra ? extra(us) : []);
+};
+const UNIT_OPTS = optsFor(BUILTIN, us => [['my', '내 단어', ['my']], ['allmy', '전체 + 내 단어', us.concat(['my'])]]);
+const UNIT_OPTS_S = optsFor(SENTS);
 const LEVELS = [100,200,300,400,500,600,800,1000];
 
 /* ================= settings ================= */
@@ -311,7 +326,7 @@ const DEFAULTS = {
   tpm:300, autoRate:true, margin:90, latency:80, baseRate:1, maxRate:2,
   lookahead:5, advance:'auto', typo:'allow', order:'seq',
   showMeaning:true, showPron:true, showNext:true, showInfo:true, showKeyboard:true,
-  unitSel:'all', customWords:''
+  unitSel:'all', customWords:'', mode:'words', unitSelS:'all'
 };
 const STORE = 'vocab-typing-settings-v2';
 let S = loadSettings();
@@ -319,6 +334,7 @@ function loadSettings(){
   let s = Object.assign({}, DEFAULTS);
   try{ const raw = localStorage.getItem(STORE); if(raw) s = Object.assign(s, JSON.parse(raw)); }catch(e){}
   if(s.voice !== 'browser' && !VOICES.some(v => v.id === s.voice)) s.voice = DEFAULTS.voice;
+  if(s.mode !== 'sentences') s.mode = 'words';
   return s;
 }
 function saveSettings(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
@@ -361,7 +377,7 @@ const FIELDS = [
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const el = {
-  unitSel:$('unitSel'), ringArc:$('ringArc'), ringNum:$('ringNum'), ringTot:$('ringTot'),
+  unitSel:$('unitSel'), modeSel:$('modeSel'), ringArc:$('ringArc'), ringNum:$('ringNum'), ringTot:$('ringTot'),
   stTime:$('stTime'), stTpm:$('stTpm'), tpmBar:$('tpmBar'), stBest:$('stBest'), stAcc:$('stAcc'), accBar:$('accBar'), stErr:$('stErr'), info:$('info'),
   word:$('word'), next:$('next'), meaning:$('meaning'), entry:$('entry'), hint:$('hint'),
   levels:$('levels'), trackFill:$('trackFill'), turtle:$('turtle'), tTick:$('tTick'), keyboard:$('keyboard'),
@@ -382,10 +398,16 @@ function parseCustom(text){
   }
   return out;
 }
-function unitsOf(sel){ const o = UNIT_OPTS.find(o => o[0] === sel) || UNIT_OPTS[0]; return o[2]; }
+const isSent = () => S.mode === 'sentences';
+const optsNow = () => isSent() ? UNIT_OPTS_S : UNIT_OPTS;
+const selNow = () => isSent() ? S.unitSelS : S.unitSel;
+function unitsOf(sel){ const o = optsNow().find(o => o[0] === sel) || optsNow()[0]; return o ? o[2] : []; }
 function buildList(){
   let list = [];
-  for(const u of unitsOf(S.unitSel)) list = list.concat(u === 'my' ? parseCustom(S.customWords) : BUILTIN.filter(w => w.unit === u));
+  for(const u of unitsOf(selNow())){
+    if(isSent()) list = list.concat(SENTS.filter(w => w.unit === u));
+    else list = list.concat(u === 'my' ? parseCustom(S.customWords) : BUILTIN.filter(w => w.unit === u));
+  }
   if(S.order === 'shuffle') shuffle(list);
   return list;
 }
@@ -550,12 +572,14 @@ function resetToStart(){
   st = freshStats(); el.entry.value = ''; prev = ''; firstKeyAt = 0;
   renderAll();
   el.pauseOv.hidden = true; el.doneOv.hidden = true; el.startOv.hidden = false;
-  const unitName = (UNIT_OPTS.find(o => o[0] === S.unitSel) || UNIT_OPTS[0])[1];
+  const unitName = ((optsNow().find(o => o[0] === selNow()) || optsNow()[0] || [0, ''])[1]);
+  const noun = isSent() ? '문장' : '단어';
   const v = currentVoice();
   el.startInfo.innerHTML = list.length
-    ? `${esc(unitName)} · 단어 ${list.length}개 · 도전단계 <b>${S.tpm}타</b>${S.order === 'shuffle' ? ' · 섞기' : ''}<br>` +
-      `목소리: ${esc(v ? v.label : '브라우저 음성')} · 새 단어마다 ${S.repeat ? S.repeat + '번 읽어줘요' : '발음 꺼짐'}`
-    : (S.unitSel.includes('my') && !parseCustom(S.customWords).length ? '설정 → 내 단어에 단어를 넣어 주세요.' : '단원을 골라 주세요.');
+    ? `${esc(unitName)} · ${noun} ${list.length}개 · 도전단계 <b>${S.tpm}타</b>${S.order === 'shuffle' ? ' · 섞기' : ''}<br>` +
+      `목소리: ${esc(v ? v.label : '브라우저 음성')} · 새 ${noun}마다 ${S.repeat ? S.repeat + '번 읽어줘요' : '발음 꺼짐'}`
+    : (isSent() ? '아직 문장이 없어요. 교재 문장 사진을 보내 문장을 추가해 주세요.'
+      : (S.unitSel.includes('my') && !parseCustom(S.customWords).length ? '설정 → 내 단어에 단어를 넣어 주세요.' : '단원을 골라 주세요.'));
   el.startBtn.disabled = !list.length;
   preloadAhead();
 }
@@ -694,8 +718,14 @@ $('helpBtn').onclick = () => { pause(); el.helpOv.hidden = false; };
 $('helpClose').onclick = () => { el.helpOv.hidden = true; };
 
 /* ================= toggles, unit select, levels ================= */
-el.unitSel.innerHTML = UNIT_OPTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
-el.unitSel.onchange = () => { S.unitSel = el.unitSel.value; saveSettings(); resetToStart(); };
+function fillUnitSel(){
+  const o = optsNow();
+  el.unitSel.innerHTML = o.length ? o.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') : '<option value="all">(문장 없음)</option>';
+  if(!o.some(x => x[0] === selNow())){ if(isSent()) S.unitSelS = 'all'; else S.unitSel = 'all'; }
+}
+fillUnitSel();
+el.unitSel.onchange = () => { if(isSent()) S.unitSelS = el.unitSel.value; else S.unitSel = el.unitSel.value; saveSettings(); resetToStart(); };
+el.modeSel.onchange = () => { S.mode = el.modeSel.value; fillUnitSel(); saveSettings(); resetToStart(); };
 $('tMeaning').onclick = () => { S.showMeaning = !S.showMeaning; saveSettings(); renderMeta(); renderToggles(); refocus(); };
 $('tSound').onclick = () => {
   if(S.repeat){ S.lastRepeat = S.repeat; S.repeat = 0; stopSpeech(); } else S.repeat = S.lastRepeat || 1;
@@ -767,7 +797,11 @@ function renderKeyHint(){
 /* ================= rendering ================= */
 function renderAll(){ renderToggles(); renderLevels(); renderWord(); renderMeta(); renderStats(); renderTrack(); renderInfo(); renderKeyHint(); }
 function renderToggles(){
-  el.unitSel.value = S.unitSel;
+  el.modeSel.value = S.mode;
+  el.unitSel.value = selNow();
+  $('modeTitle').textContent = isSent() ? '문장 연습' : '낱말 연습';
+  $('wordLabel').textContent = isSent() ? '입력할 문장' : '입력할 단어';
+  document.body.classList.toggle('sent', isSent());
   $('tMeaning').classList.toggle('on', S.showMeaning);
   $('tSound').classList.toggle('on', S.repeat > 0);
   $('tKeyboard').classList.toggle('on', S.showKeyboard);
@@ -796,14 +830,14 @@ function renderWord(){
 function renderMeta(){
   const total = list.length, done = Math.min(idx, total);
   el.ringNum.textContent = total ? Math.min(idx + (running ? 1 : 0), total) || 0 : 0;
-  el.ringTot.textContent = `/ ${total} 단어`;
+  el.ringTot.textContent = `/ ${total} ${isSent() ? '문장' : '단어'}`;
   el.ringArc.setAttribute('stroke-dashoffset', String(301.6 * (1 - (total ? done / total : 0))));
   if(!cur){ el.meaning.innerHTML = ''; el.next.innerHTML = ''; return; }
   const parts = [];
   if(S.showMeaning && cur.ko) parts.push(esc(cur.ko));
   if(S.showPron && cur.pr) parts.push(`<span class="pron">[${esc(cur.pr)}]</span>`);
   el.meaning.innerHTML = parts.join(' ');
-  el.next.innerHTML = S.showNext ? list.slice(idx + 1, idx + 3).map(w => `<span>${esc(w.en)}</span>`).join('') : '';
+  el.next.innerHTML = S.showNext ? list.slice(idx + 1, idx + (isSent() ? 2 : 3)).map(w => `<span>${esc(w.en)}</span>`).join('') : '';
 }
 function fmtTime(s){ s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 function liveTpm(){
@@ -919,7 +953,7 @@ $('openSettings').onclick = openSettings;
 $('closeSettings').onclick = closeSettings;
 $('closeSettings2').onclick = closeSettings;
 el.settingsBg.addEventListener('mousedown', e => { if(e.target === el.settingsBg) closeSettings(); });
-$('resetSettings').onclick = () => { S = Object.assign({}, DEFAULTS, {unitSel:S.unitSel, customWords:S.customWords}); saveSettings(); buildSettings(); renderAll(); listDirty = true; };
+$('resetSettings').onclick = () => { S = Object.assign({}, DEFAULTS, {unitSel:S.unitSel, customWords:S.customWords, mode:S.mode, unitSelS:S.unitSelS}); saveSettings(); buildSettings(); renderAll(); listDirty = true; };
 
 /* ================= boot ================= */
 buildKeyboard();

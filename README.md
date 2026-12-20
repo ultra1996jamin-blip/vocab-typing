@@ -17,6 +17,17 @@
 | 설정 | 목소리, 발음 횟수, 볼륨, 목표 타수, 자동 속도 맞춤, 여유 비율, 지연 보정, 기본·최대 속도, 미리 로딩 개수, 넘어가기 방식, 오타 처리, 순서, 표시 항목, 내 단어. 설정은 브라우저(localStorage)에 저장돼요 |
 | 단축키 | `Enter` 시작 · `Tab` 다시 듣기 · `Esc` 멈추기 |
 
+## 문장 연습
+
+왼쪽 위 **연습 종류**에서 `낱말`/`문장`을 바꿔요. 문장 모드에서도 화면·설정(목표 타수, 자동 속도 맞춤, 미리 로딩 등)은 그대로예요. 문장은 글자 수가 많아 발음이 입력보다 먼저 끝나기 쉬워요.
+문장은 `data/sentences.json`(`{unit, no, en, ko}`)에 두고, 음성은 단어와 같은 `data/audio/` 에 문장 전체를 한 번에 만든 mp3로 넣어요. 대소문자는 구분하지 않고, 쉼표·마침표 같은 문장부호는 쳐야 해요.
+
+문장 추가 순서
+1. 교재 문장 사진에서 TSV(`no  en  ko`)를 만들어요.
+2. `python tools/add_sentences.py --unit IL3-L4 sentences.tsv` (단원 이름은 단어 단원과 맞춰요)
+3. `python tools/gen_kokoro.py heart michael` — 단어와 문장 중 음성이 없는 것만 만들어요.
+4. 커밋·푸시하면 1~2분 뒤 반영돼요. 앱 빌드는 필요 없어요.
+
 ## 실행하는 법
 
 `index.html`은 옆의 `data/` 파일을 읽어 와서, 더블클릭(file://)으로는 안 열려요. 아래 중 하나로 열어요.
@@ -34,6 +45,8 @@ data/audio/manifest.json  목소리 목록 {id, label, words: {단어: {d: 초, 
 data/audio/<목소리>/*.mp3 단어별 원어민 음성
 wordbook/*.xlsx         인쇄용 엑셀 단어장
 tools/add_words.py      TSV → words.json (검증·단원별 병합)
+tools/add_sentences.py  TSV → sentences.json (문장 검증·병합)
+data/sentences.json     문장 목록 {unit, no, en, ko}
 tools/gen_kokoro.py     Kokoro 음성 팩 생성 (없는 단어만)
 tools/build.py          (선택) 오프라인 단일 파일 dist/vocab-typing-offline.html 만들기
 tools/audiolib.py       음성 파일·manifest 공용 함수

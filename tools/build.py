@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 words = json.loads((ROOT / "data/words.json").read_text(encoding="utf-8"))
+sf = ROOT / "data/sentences.json"
+sentences = json.loads(sf.read_text(encoding="utf-8")) if sf.exists() else []
 manifest = json.loads((ROOT / "data/audio/manifest.json").read_text(encoding="utf-8"))
 voices = []
 for v in manifest["voices"]:
@@ -20,7 +22,7 @@ for v in manifest["voices"]:
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 marker = '<script>\n/* ---- data loader'
 assert marker in html, "loader marker missing in index.html"
-inline = "<script>window.APP_INLINE = " + json.dumps({"words": words, "voices": voices}, ensure_ascii=False, separators=(",", ":")) + ";</script>\n"
+inline = "<script>window.APP_INLINE = " + json.dumps({"words": words, "sentences": sentences, "voices": voices}, ensure_ascii=False, separators=(",", ":")) + ";</script>\n"
 out = html.replace(marker, inline + marker, 1)
 dst = ROOT / "dist/vocab-typing-offline.html"
 dst.parent.mkdir(exist_ok=True)

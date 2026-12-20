@@ -84,6 +84,9 @@ def main():
     so, tts = load_tts()
 
     words = [w["en"] for w in json.loads((ROOT / "data/words.json").read_text(encoding="utf-8"))]
+    sf_ = ROOT / "data/sentences.json"          # sentences share the same voices and manifest
+    if sf_.exists():
+        words += [x["en"] for x in json.loads(sf_.read_text(encoding="utf-8"))]
     manifest = audiolib.load()
     for vid in a.voices:
         sid, label = PRESETS[vid]
@@ -94,7 +97,7 @@ def main():
         t0 = time.time()
         with tempfile.TemporaryDirectory() as td:
             for w in todo:
-                au = synth(so, tts, w + ".", sid, a.speed)
+                au = synth(so, tts, w if w[-1] in ".?!" else w + ".", sid, a.speed)
                 x = trim(np, np.asarray(au.samples, dtype=np.float32), au.sample_rate)
                 x = x * (0.89 / (float(np.abs(x).max()) or 1.0))
                 wav, out = Path(td) / "w.wav", audiolib.mp3_path(vid, w)

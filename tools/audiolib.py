@@ -3,7 +3,7 @@
 manifest: {"voices": [{"id", "label", "words": {word_lowercase: {"d": seconds, "f": "data/audio/<voice>/<slug>.mp3"}}}]}
 The first voice in the list is the app's default.
 """
-import json, re
+import hashlib, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,7 +13,11 @@ VOICE_ORDER = ["heart", "michael", "supertonic"]
 
 
 def slug(word):
-    return re.sub(r"[^a-z0-9]+", "-", word.lower()).strip("-") or "word"
+    """File name stem. Short words keep a plain slug; long text (sentences) gets a truncated slug + hash."""
+    base = re.sub(r"[^a-z0-9]+", "-", word.lower()).strip("-") or "word"
+    if len(base) <= 40 and re.fullmatch(r"[A-Za-z][A-Za-z' .\-]*", word):
+        return base
+    return base[:40].rstrip("-") + "-" + hashlib.md5(word.lower().encode()).hexdigest()[:6]
 
 
 def load():
