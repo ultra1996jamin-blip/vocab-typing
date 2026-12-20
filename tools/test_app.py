@@ -114,6 +114,30 @@ with sync_playwright() as p:
     page.click('#wrongBtn'); page.wait_for_timeout(150)
     print('retry wrong only ->', ev(page, 'list.length'), 'questions')
     page.screenshot(path=str(shots / 'h_exam_q.png'))
+    # listening player: auto-advances through words with audio; pause / next / prev work
+    page.reload(); page.wait_for_timeout(600)
+    page.evaluate("S.playRepeat = 1; S.playGap = 0.5; S.playKo = false; S.playLoop = true; saveSettings()")
+    page.select_option('#modeSel', 'play-words'); page.select_option('#unitSel', '1'); page.wait_for_timeout(100)
+    print('play start:', page.inner_text('#startInfo').replace('\n', ' | '), '| btn:', page.inner_text('#startBtn'))
+    page.click('#startBtn'); page.wait_for_timeout(300)
+    en0 = page.inner_text('#pEn'); print('play item 1:', en0, '|', page.inner_text('#pKo'), '|', page.inner_text('#pCount'))
+    page.wait_for_timeout(3200)
+    print('after ~3s ->', page.inner_text('#pCount'), page.inner_text('#pEn'))
+    assert ev(page, 'pI') >= 2, 'player did not advance'
+    page.click('#pPlay'); i0 = ev(page, 'pI'); page.wait_for_timeout(1500)
+    assert ev(page, 'pI') == i0 and ev(page, 'pOn') is False, 'pause failed'
+    page.click('#pNext'); assert ev(page, 'pI') == i0 + 1
+    page.click('#pPrev'); assert ev(page, 'pI') == i0
+    page.screenshot(path=str(shots / 'p_play.png'))
+    page.evaluate("S.playKo = true; saveSettings()")
+    page.click('#pPlay'); page.wait_for_timeout(3500)
+    print('with Korean TTS on (no hang):', page.inner_text('#pCount'))
+    page.select_option('#modeSel', 'play-sentences'); page.select_option('#unitSel', 'IL3-L1'); page.wait_for_timeout(100)
+    page.click('#startBtn'); page.wait_for_timeout(500)
+    print('play sentence:', page.inner_text('#pEn')[:50], '| rate', ev(page, 'S[pRateKey()]'))
+    page.screenshot(path=str(shots / 'p_play_sent.png'))
+    page.select_option('#modeSel', 'words'); page.wait_for_timeout(100)
+    assert ev(page, 'pOn') is False
     # finishing a unit with a good score makes the next unit the default (separately for practice / exam)
     page.reload(); page.wait_for_timeout(600)
     page.select_option('#modeSel', 'exam-words'); page.select_option('#unitSel', '1'); page.wait_for_timeout(100)
