@@ -143,6 +143,8 @@ body.mode-play .toggles,body.mode-play .word-row,body.mode-play .meaning,body.mo
 /* ---- overlays ---- */
 .ov{position:fixed;inset:0;background:rgba(246,233,229,.82);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
 .ov[hidden]{display:none}
+.side{position:relative;z-index:31}   /* keep user / mode / unit pickers usable while the start card is showing */
+#userOv{z-index:40}
 .ov-card{background:#fff;border-radius:18px;padding:30px 36px;text-align:center;max-width:560px;width:100%;box-shadow:0 10px 40px rgba(120,60,40,.15)}
 .ov-card h2{margin:0 0 10px;font-size:26px}
 .ov-card p{margin:8px 0;color:#7d6a64;font-size:14px;line-height:1.7}
@@ -202,6 +204,10 @@ textarea{width:100%;min-height:110px;resize:vertical}
     <div class="side-sel">
       <label for="modeSel">연습 종류</label>
       <select id="modeSel"><option value="words">낱말</option><option value="sentences">문장</option><option value="exam-words">낱말 시험</option><option value="exam-sentences">문장 시험</option><option value="play-words">낱말 듣기 (재생)</option><option value="play-sentences">문장 듣기 (재생)</option></select>
+    </div>
+    <div class="side-sel" id="userBox" hidden>
+      <label>사용자</label>
+      <button class="ibtn" id="userBtn" type="button"></button>
     </div>
     <div class="side-sel">
       <label for="unitSel">단원 선택</label>
@@ -305,6 +311,9 @@ textarea{width:100%;min-height:110px;resize:vertical}
     <div class="btns"><button class="btn" id="againBtn">다시 하기 (Enter)</button><button class="btn ghost" id="sameBtn" hidden>이 단원 다시</button><button class="btn ghost" id="wrongBtn">틀린 단어만 다시</button></div>
   </div>
 </div>
+<div class="ov" id="userOv" hidden>
+  <div class="ov-card"><h2>누가 공부할까요?</h2><p>이름을 누르면 그 사람의 단원과 설정이 열려요.</p><div class="btns" id="userBtns"></div></div>
+</div>
 <div class="ov" id="helpOv" hidden>
   <div class="ov-card help">
     <h2 style="text-align:center">도움말</h2>
@@ -333,16 +342,17 @@ textarea{width:100%;min-height:110px;resize:vertical}
   const fail = (msg) => { const d = document.getElementById('loadErr'); d.style.display = 'block'; d.innerHTML = msg; };
   try{
     let words, voices;
-    let sents = [], ko = {};
-    if(window.APP_INLINE){ words = window.APP_INLINE.words; voices = window.APP_INLINE.voices; sents = window.APP_INLINE.sentences || []; ko = window.APP_INLINE.ko || {}; }   // offline single-file build
+    let sents = [], ko = {}, users = {users: []};
+    if(window.APP_INLINE){ words = window.APP_INLINE.words; voices = window.APP_INLINE.voices; sents = window.APP_INLINE.sentences || []; ko = window.APP_INLINE.ko || {}; users = window.APP_INLINE.users || users; }   // offline single-file build
     else{
       const get = async u => { const r = await fetch(u, {cache:'no-cache'}); if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
       words = await get('data/words.json');
       voices = (await get('data/audio/manifest.json')).voices;
       try{ sents = await get('data/sentences.json'); }catch(e){ sents = []; }   // optional file
+      try{ users = await get('data/users.json'); }catch(e){ users = {users: []}; }   // optional: who studies which units
       try{ ko = await get('data/audio/ko.json'); }catch(e){ ko = {}; }          // optional: pre-rendered Korean clips
     }
-    window.APP_WORDS = words; window.APP_VOICES = voices; window.APP_SENTENCES = sents; window.APP_KO = ko;
+    window.APP_WORDS = words; window.APP_VOICES = voices; window.APP_SENTENCES = sents; window.APP_KO = ko; window.APP_USERS = users;
     if(document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r));
     const s = document.createElement('script');
     s.textContent = document.getElementById('appjs').textContent;
@@ -358,15 +368,28 @@ textarea{width:100%;min-height:110px;resize:vertical}
 <script type="text/plain" id="appjs">
 'use strict';
 /* ================= data ================= */
-const BUILTIN = window.APP_WORDS;
+/* ---- users: each user sees only their own units (units nobody owns are visible to everyone) ---- */
+const USERS = (window.APP_USERS && window.APP_USERS.users) || [];
+const UKEY = 'vocab-typing-user';
+let UID = null; try{ UID = localStorage.getItem(UKEY); }catch(e){}
+const userKnown = !!(UID && USERS.some(u => u.id === UID));
+if(!userKnown) UID = USERS.length ? USERS[0].id : null;
+const ME = USERS.find(u => u.id === UID) || null;
+const ownedAll = new Set(USERS.flatMap(u => (u.units || []).map(String)));
+const mineSet = new Set(ME ? (ME.units || []).map(String) : []);
+const visible = w => !ME || mineSet.has(String(w.unit)) || !ownedAll.has(String(w.unit));
+const BUILTIN = window.APP_WORDS.filter(visible);
 const VOICES = window.APP_VOICES;
-const SENTS = window.APP_SENTENCES || [];
+const SENTS = (window.APP_SENTENCES || []).filter(visible);
 // units come from data/words.json, so a new unit shows up as soon as the file changes
 const UNITS = [...new Set(BUILTIN.map(w => w.unit))].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
 const UNIT_LABEL = u => /^\d+$/.test(String(u)) ? `Unit ${u}` : String(u);
 const optsFor = (items, extra) => {
   const us = [...new Set(items.map(w => w.unit))].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
-  return [['all', us.length > 1 ? `전체 (${us.length}개 단원)` : '전체', us]].concat(us.map(u => [String(u), UNIT_LABEL(u), [u]])).concat(extra ? extra(us) : []);
+  const RECENT = 8;   // newest units stay on top; the rest move to an "older units" group so the list doesn't grow forever
+  const mk = (u, old) => [String(u), UNIT_LABEL(u), [u], old];
+  const cut = Math.max(0, us.length - RECENT);
+  return [['all', us.length > 1 ? `전체 (${us.length}개 단원)` : '전체', us]].concat(us.slice(cut).map(u => mk(u, false))).concat(extra ? extra(us) : []).concat(us.slice(0, cut).map(u => mk(u, true)));
 };
 const UNIT_OPTS = optsFor(BUILTIN, us => [['my', '내 단어', ['my']], ['allmy', '전체 + 내 단어', us.concat(['my'])]]);
 const UNIT_OPTS_S = optsFor(SENTS);
@@ -384,7 +407,7 @@ const DEFAULTS = {
   showMeaning:true, showPron:true, showNext:true, showInfo:true, showKeyboard:!(window.matchMedia && matchMedia('(pointer:coarse)').matches),
   unitSel:'all', customWords:'', mode:'words', unitSelS:'all', unitSelX:'all', unitSelSX:'all'
 };
-const STORE = 'vocab-typing-settings-v2';
+const STORE = 'vocab-typing-settings-v2' + (ME && USERS[0] && ME.id !== USERS[0].id ? '-u-' + ME.id : '');   // first user keeps the original key
 let S = loadSettings();
 function loadSettings(){
   let s = Object.assign({}, DEFAULTS);
@@ -1022,10 +1045,24 @@ $('pauseBtn').onclick = () => { if(isPlay()){ if(!el.startOv.hidden) return; pTo
 $('helpBtn').onclick = () => { pause(); el.helpOv.hidden = false; };
 $('helpClose').onclick = () => { el.helpOv.hidden = true; };
 
+/* ================= users ================= */
+(function(){
+  if(USERS.length < 2) return;
+  $('userBox').hidden = false; $('userBtn').textContent = '👤 ' + ME.name + ' ▾';
+  $('userBtns').innerHTML = USERS.map(u => `<button class="btn${u.id === UID ? '' : ' ghost'}" data-u="${u.id}" style="min-width:120px;font-size:20px">${u.name}</button>`).join('');
+  const pick = id => { try{ localStorage.setItem(UKEY, id); }catch(e){} if(id === UID){ $('userOv').hidden = true; return; } location.reload(); };
+  $('userBtns').onclick = e => { const b = e.target.closest('button[data-u]'); if(b) pick(b.dataset.u); };
+  $('userBtn').onclick = () => { if(typeof pause === 'function') pause(); $('userOv').hidden = false; };
+  $('userOv').addEventListener('click', e => { if(e.target.id === 'userOv' && userKnown) $('userOv').hidden = true; });
+  if(!userKnown) $('userOv').hidden = false;   // first visit on this device: ask who is studying
+})();
+
 /* ================= toggles, unit select, levels ================= */
 function fillUnitSel(){
   const o = optsNow();
-  el.unitSel.innerHTML = o.length ? o.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') : '<option value="all">(문장 없음)</option>';
+  const optH = ([v, l]) => `<option value="${v}">${l}</option>`;
+  const oldO = o.filter(x => x[3]);
+  el.unitSel.innerHTML = o.length ? o.filter(x => !x[3]).map(optH).join('') + (oldO.length ? `<optgroup label="지난 단원 (${oldO.length})">${oldO.map(optH).join('')}</optgroup>` : '') : '<option value="all">(문장 없음)</option>';
   if(!o.some(x => x[0] === selNow())) setSel('all');
 }
 fillUnitSel();

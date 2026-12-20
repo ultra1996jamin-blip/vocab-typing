@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     page = ctx.new_page()
     page.on('pageerror', lambda e: errs.append(str(e)))
     cdp = ctx.new_cdp_session(page)
-    page.goto(URL); page.wait_for_timeout(800)
+    page.goto(URL); page.evaluate("localStorage.setItem('vocab-typing-user','binghun')"); page.reload(); page.wait_for_timeout(800)
     ev = lambda js: page.evaluate(js)
 
     # --- practice: composing English must advance words ---

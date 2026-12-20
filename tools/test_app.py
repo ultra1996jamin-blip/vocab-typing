@@ -20,7 +20,7 @@ with sync_playwright() as p:
     page = b.new_page(viewport={'width': 1440, 'height': 900})
     page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     page.on('console', lambda m: errors.append('console: ' + m.text) if m.type == 'error' else None)
-    page.goto(URL); page.wait_for_timeout(800)
+    page.goto(URL); page.evaluate("localStorage.setItem('vocab-typing-user','binghun')"); page.reload(); page.wait_for_timeout(800)
     print('voices:', ev(page, 'VOICES.map(v=>v.id+":"+Object.keys(v.words).length)'), 'default:', ev(page, 'S.voice'))
     print('start info:', page.inner_text('#startInfo').replace('\n', ' | '))
     page.screenshot(path=str(shots / 'a_start.png'))

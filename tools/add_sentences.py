@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--unit", required=True)
     ap.add_argument("--replace", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--owner", help="user id in data/users.json who studies this unit (see tools/users.py)")
     a = ap.parse_args()
     unit = int(a.unit) if a.unit.isdigit() else a.unit
 
@@ -88,6 +89,8 @@ def main():
         return
     FILE.write_text("[\n" + ",\n".join(json.dumps({f: x.get(f, "") for f in FIELDS}, ensure_ascii=False) for x in merged) + "\n]\n",
                     encoding="utf-8")
+    if a.owner:
+        sys.path.insert(0, str(Path(__file__).resolve().parent)); import users; users.assign(a.owner, [a.unit])
     mf = ROOT / "data/audio/manifest.json"
     for v in (json.loads(mf.read_text(encoding="utf-8"))["voices"] if mf.exists() else []):
         miss = [x for x in merged if x["en"].lower() not in v["words"]]

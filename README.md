@@ -96,3 +96,8 @@ python tools/test_app.py
 ## 음성 품질 (듣기 플레이어)
 - 한국어 뜻은 브라우저 TTS 대신 미리 만든 MP3(`data/audio/ko/`, Supertonic 3 한국어)를 재생합니다. 새 단어를 추가한 뒤 `python tools/gen_ko.py` 로 만듭니다. (없으면 브라우저 TTS로 대체)
 - 영어 음성은 Kokoro 사전에 없는 단어(Europeans, explored, 15th, 1945 …)를 건너뛰던 문제를 `tools/tts_text.py`(보충 사전 + 숫자 읽기)로 해결했고, 모든 MP3 앞에 0.18초 무음을 넣어 첫 음절이 잘리지 않게 했습니다.
+
+## 사용자별 단원
+- `data/users.json` — 사용자(id, 이름)와 각자가 공부하는 단원. 목록에 없는 단원은 모두에게 보입니다. 비밀번호는 없고, 처음 접속하면 이름 버튼으로 고르며 이후에는 마지막 사용자가 자동 선택됩니다. 설정·마지막 단원·내 단어는 사용자별로 브라우저에 따로 저장됩니다(첫 사용자는 기존 저장 위치 그대로).
+- 새 단원 추가 시 `--owner`: `python tools/add_words.py x.tsv --unit IL3-L5 --owner binghun` (문장도 동일). 사용자 추가 `python tools/users.py add dad 아빠`, 단원 배정 `python tools/users.py assign dad IL3-L5`.
+- 단원이 8개를 넘으면 오래된 단원은 단원 선택 목록의 '지난 단원' 묶음으로 들어갑니다.
