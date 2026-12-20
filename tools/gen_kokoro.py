@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import audiolib
+import audiolib, tts_text
 MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
 D = Path(os.environ.get("KOKORO_DIR", Path.home() / ".cache/kokoro/kokoro-multi-lang-v1_0"))
 PRESETS = {  # voice id -> (Kokoro speaker id, label shown in the app)
@@ -41,13 +41,17 @@ def download():
     tmp.unlink()
 
 
-def load_tts():
-    import sherpa_onnx as so
+def load_tts(words=()):
+    import re, sherpa_onnx as so
+    allw = [w for t in words for w in re.findall(r"[A-Za-z']+", tts_text.spell(t))]
+    extra = D / 'lexicon-extra.txt'
+    miss = tts_text.build_extra(D / 'lexicon-us-en.txt', allw, extra)
+    if miss: print('WARNING words still missing from lexicon (will be skipped):', miss, file=sys.stderr)
     cfg = so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(
         kokoro=so.OfflineTtsKokoroModelConfig(
             model=str(D / "model.onnx"), voices=str(D / "voices.bin"), tokens=str(D / "tokens.txt"),
             data_dir=str(D / "espeak-ng-data"), dict_dir=str(D / "dict"),
-            lexicon=f"{D / 'lexicon-us-en.txt'},{D / 'lexicon-zh.txt'}"),
+            lexicon=f"{D / 'lexicon-us-en.txt'},{D / 'lexicon-zh.txt'},{extra}"),
         num_threads=2, provider="cpu"))
     return so, so.OfflineTts(cfg)
 
@@ -81,12 +85,11 @@ def main():
             sys.exit(f"Kokoro model not found in {D}. Run with --download or set KOKORO_DIR.")
     import numpy as np
     import soundfile as sf
-    so, tts = load_tts()
-
     words = [w["en"] for w in json.loads((ROOT / "data/words.json").read_text(encoding="utf-8"))]
     sf_ = ROOT / "data/sentences.json"          # sentences share the same voices and manifest
     if sf_.exists():
         words += [x["en"] for x in json.loads(sf_.read_text(encoding="utf-8"))]
+    so, tts = load_tts(words)
     manifest = audiolib.load()
     for vid in a.voices:
         sid, label = PRESETS[vid]
@@ -97,9 +100,10 @@ def main():
         t0 = time.time()
         with tempfile.TemporaryDirectory() as td:
             for w in todo:
-                au = synth(so, tts, w if w[-1] in ".?!" else w + ".", sid, a.speed)
+                au = synth(so, tts, tts_text.spell(w if w[-1] in ".?!" else w + "."), sid, a.speed)
                 x = trim(np, np.asarray(au.samples, dtype=np.float32), au.sample_rate)
                 x = x * (0.89 / (float(np.abs(x).max()) or 1.0))
+                x = np.concatenate([np.zeros(int(0.18 * au.sample_rate), dtype=np.float32), x])   # lead-in: players/MP3 decoders clip the first ~100 ms
                 wav, out = Path(td) / "w.wav", audiolib.mp3_path(vid, w)
                 out.parent.mkdir(parents=True, exist_ok=True)
                 sf.write(wav, x, au.sample_rate)

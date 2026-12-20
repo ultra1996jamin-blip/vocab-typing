@@ -19,10 +19,16 @@ for v in manifest["voices"]:
     ws = {k: {"d": r["d"], "b64": base64.b64encode((ROOT / r["f"]).read_bytes()).decode()} for k, r in v["words"].items()}
     voices.append({"id": v["id"], "label": v["label"], "words": ws})
 
+kf = ROOT / "data/audio/ko.json"
+ko = {}
+if kf.exists():
+    for k, r in json.loads(kf.read_text(encoding="utf-8")).items():
+        ko[k] = {"d": r["d"], "f": "data:audio/mpeg;base64," + base64.b64encode((ROOT / r["f"]).read_bytes()).decode()}
+
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 marker = '<script>\n/* ---- data loader'
 assert marker in html, "loader marker missing in index.html"
-inline = "<script>window.APP_INLINE = " + json.dumps({"words": words, "sentences": sentences, "voices": voices}, ensure_ascii=False, separators=(",", ":")) + ";</script>\n"
+inline = "<script>window.APP_INLINE = " + json.dumps({"words": words, "sentences": sentences, "voices": voices, "ko": ko}, ensure_ascii=False, separators=(",", ":")) + ";</script>\n"
 out = html.replace(marker, inline + marker, 1)
 dst = ROOT / "dist/vocab-typing-offline.html"
 dst.parent.mkdir(exist_ok=True)

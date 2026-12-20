@@ -333,15 +333,16 @@ textarea{width:100%;min-height:110px;resize:vertical}
   const fail = (msg) => { const d = document.getElementById('loadErr'); d.style.display = 'block'; d.innerHTML = msg; };
   try{
     let words, voices;
-    let sents = [];
-    if(window.APP_INLINE){ words = window.APP_INLINE.words; voices = window.APP_INLINE.voices; sents = window.APP_INLINE.sentences || []; }   // offline single-file build
+    let sents = [], ko = {};
+    if(window.APP_INLINE){ words = window.APP_INLINE.words; voices = window.APP_INLINE.voices; sents = window.APP_INLINE.sentences || []; ko = window.APP_INLINE.ko || {}; }   // offline single-file build
     else{
       const get = async u => { const r = await fetch(u, {cache:'no-cache'}); if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
       words = await get('data/words.json');
       voices = (await get('data/audio/manifest.json')).voices;
       try{ sents = await get('data/sentences.json'); }catch(e){ sents = []; }   // optional file
+      try{ ko = await get('data/audio/ko.json'); }catch(e){ ko = {}; }          // optional: pre-rendered Korean clips
     }
-    window.APP_WORDS = words; window.APP_VOICES = voices; window.APP_SENTENCES = sents;
+    window.APP_WORDS = words; window.APP_VOICES = voices; window.APP_SENTENCES = sents; window.APP_KO = ko;
     if(document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r));
     const s = document.createElement('script');
     s.textContent = document.getElementById('appjs').textContent;
@@ -814,10 +815,31 @@ async function pPlayEn(text){
     }else fin();
   });
 }
+const cleanKo = t => String(t || '').replace(/\(.*?\)/g, '').replace(/~/g, '').replace(/\s+/g, ' ').trim();
+const koCache = {};
+async function koClip(key){
+  const m = (window.APP_KO || {})[key]; if(!m) return null;
+  if(koCache[key]) return koCache[key];
+  try{
+    const r = await fetch(m.f); if(!r.ok) return null;
+    const a = new Audio(URL.createObjectURL(await r.blob())); a.preload = 'auto'; return (koCache[key] = a);
+  }catch(e){ return null; }
+}
 function pPlayKo(text){
-  text = (text || '').replace(/\(.*?\)/g, '').replace(/~/g, '').trim();
-  return new Promise(res => {
-    if(!hasTTS || !text){ res(); return; }
+  text = cleanKo(text);
+  return new Promise(async res => {
+    if(!text){ res(); return; }
+    const clip = await koClip(text);
+    if(clip){
+      let done = false;
+      const fin = () => { if(done) return; done = true; pStop = null; res(); };
+      try{ clip.pause(); clip.currentTime = 0; }catch(e){}
+      clip.playbackRate = 1; clip.volume = S.volume / 100; clip.onended = fin;
+      pStop = () => { try{ clip.pause(); }catch(e){} clip.onended = null; fin(); };
+      const pr = clip.play(); if(pr && pr.catch) pr.catch(fin);
+      return;
+    }
+    if(!hasTTS){ res(); return; }
     const vs = speechSynthesis.getVoices();
     const kv = vs.find(v => /^ko/i.test(v.lang));
     if(vs.length && !kv){ res(); return; }
